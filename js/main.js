@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { TrackballOrbitControls } from './TrackballOrbitControls.js';
 import { createStage, createMaterial } from './scene.js';
-import { createPicker } from './picking.js';
+import { createPicker, idAt } from './picking.js';
 import { createLabels } from './labels.js';
 import { createMotions } from './motions.js';
 import { createRide, tyreDiameter } from './ride.js';
@@ -358,7 +358,11 @@ async function run(stage, data, first) {
   }
 
   // ---- render loop: frames only happen when something asks for one
-  let frame = 0, last = 0, average = 16, slow = false, settle = 0, frames = 0;
+  let frame = 0, last = 0, late = 0, counting = false, level = 0, settle = 0, frames = 0;
+  // One picture quality, moving or still, so nothing blurs and sharpens. It only ever steps down, on slow graphics.
+  const RATIOS = [1.5, 1.25, 1, 0.8];
+  const ratio = () => Math.min(devicePixelRatio || 1, RATIOS[level]);
+  api.ready.then(() => { counting = true; }, () => {}); // loading stutters say nothing about the graphics
   function requestRender() {
     if (!frame) frame = requestAnimationFrame(tick);
   }
@@ -424,11 +428,14 @@ async function run(stage, data, first) {
     if (comparing) camera.setViewOffset(pane.w, pane.h, 0, -20, pane.w, pane.h); // below the build list at the top of each side
     else camera.setViewOffset(width, height, -offset.x, -offset.y, width, height);
 
-    // Drop resolution and AO while moving if frames are slow; refine once still.
-    if (busy && interval < 100) average += (interval - average) * 0.1;
-    if (busy && average > 24) slow = true;
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    stage.setQuality(busy && slow ? Math.min(ratio, 1) * 0.8 : ratio, !(busy && slow), width, height, pane);
+    if (busy && counting && interval < 200) late = Math.max(0, late + (interval > 26 ? 1 : -2));
+    if (late > 30 && // a second or so of steadily slow frames, not a stutter
+       level < RATIOS.length - 1) {
+      const now = ratio();
+      while (level < RATIOS.length - 1 && ratio() === now) level++;
+      late = 0;
+    }
+    stage.setQuality(ratio(), true, width, height, pane);
     renderer.info.reset();
     if (comparing) compare.render(renderer, composer, width, height);
     else composer.render();
@@ -454,6 +461,19 @@ async function run(stage, data, first) {
   }
 
   // ---- visibility and materials
+  const GHOST = { transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.NormalBlending };
+  // Have the graphics driver build every material, solid and ghosted, in the background. Otherwise the first click freezes.
+  function warmUp() {
+    const materials = parts.flatMap((part) => [...part.byName.values()]);
+    renderer.setRenderTarget(composer.passes[0].target); // materials are built for the target they are drawn to
+    for (const look of [() => GHOST, (material) => material.userData.base]) {
+      for (const material of materials) { Object.assign(material, look(material)); material.needsUpdate = true; }
+      renderer.compile(scene, camera);
+    }
+    renderer.setRenderTarget(null);
+    refresh();
+  }
+
   function refresh() {
     for (const part of parts) {
       const id = part.data.id;
@@ -467,7 +487,7 @@ async function run(stage, data, first) {
         material.color.copy(material.userData.baseColor).multiplyScalar(dim);
         material.emissive.setRGB(0.1, 0.42, 0.39).multiplyScalar(isSelected ? 0.045 : isHovered ? 0.05 : 0).add(material.userData.glow);
         material.userData.rim.value = isSelected ? 0.22 : isHovered ? 0.3 : 0;
-        const look = part.ghosted ? { transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.NormalBlending } : material.userData.base;
+        const look = part.ghosted ? GHOST : material.userData.base;
         if (material.opacity !== look.opacity || material.transparent !== look.transparent) {
           Object.assign(material, look);
           material.needsUpdate = true;
@@ -939,8 +959,7 @@ async function run(stage, data, first) {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     labelsDirty = true;
-    average = 16;
-    slow = false;
+    level = late = 0;
     $('app').style.setProperty('--dock', `${height - document.querySelector('.control-dock').offsetTop + 8 || 110}px`);
     if (compare?.active) {
       placePicks();
@@ -1025,11 +1044,21 @@ async function run(stage, data, first) {
     // Where every copy of every part is, for checking that the exploded view closes exactly.
     placed: () => parts.flatMap((p) => p.instances.map((i) => i.object.matrix.elements.join())),
     // Time for one full-quality frame while turning, ms: draws `count` frames and waits for the graphics card.
+    quality: () => ratio(),
+    // How many points of a 480-wide picture each part covers, and where (CSS pixels). For the see-through test.
+    seen() {
+      const { w, h, data } = picker.map(width, height), found = {};
+      for (let p = 0; p < w * h; p++) {
+        const part = parts[idAt(data, p) - 1];
+        if (part) (found[part.data.id] ??= { n: 0, x: Math.round((p % w) / w * width), y: Math.round((1 - ((p / w) | 0) / h) * height) }).n++;
+      }
+      return found;
+    },
     bench(count = 60) {
       const gl = renderer.getContext(), pixel = new Uint8Array(4);
       const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
       const pane = compare?.active ? compare.panes(width, height)[0] : undefined;
-      stage.setQuality(Math.min(devicePixelRatio || 1, 2), true, width, height, pane);
+      stage.setQuality(ratio(), true, width, height, pane);
       const target = controls.target, from = camera.position.clone();
       const draw = (k) => {
         if (!inside) {
@@ -1082,6 +1111,7 @@ async function run(stage, data, first) {
   if (config.presets) startCustomise();
   if (!parts.length) $('status').textContent = 'No model files were found.';
   await painted();
+  warmUp();
   resolveReady();
 }
 

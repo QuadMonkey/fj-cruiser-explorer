@@ -97,6 +97,7 @@ export function createCustomise(config, { box, apply, has, say }) {
   let state = settle(config, {}).state;
   let builds = [];
   let message = '';
+  let undo = null; // the state before a choice that changed something else too
   let draft = '';
 
   try {
@@ -116,16 +117,43 @@ export function createCustomise(config, { box, apply, has, say }) {
     try { localStorage.setItem(BUILDS, file(builds)); return true; } catch { return false; }
   }
 
-  function set(next, note = '') {
+  function set(next, note = '', back = null) {
     const settled = settle(config, next);
     state = settled.state;
-    const lost = settled.changed.length ? ` Changed to suit: ${settled.changed.join(', ')}.` : '';
+    const lost = settled.changed.length && !back ? ` Changed to suit: ${settled.changed.join(', ')}.` : '';
     message = note + lost;
+    undo = back;
     apply(state);
     render();
     say((message || 'Vehicle updated.').trim());
   }
   const change = (patch) => set({ ...state, ...patch });
+
+  const accessory = (id) => byId(config.accessories, id);
+  const names = (ids) => ids.map((id) => accessory(id).name).join(', ');
+  // Fit an accessory with whatever it relies on; anything it cannot share the vehicle with comes off.
+  function fit(list, id) {
+    const item = accessory(id);
+    const next = list.filter((other) => other !== id && !item.excludes?.includes(other) && !accessory(other).excludes?.includes(id));
+    if (item.requires && !item.requires.some((need) => next.includes(need))) return [...fit(next, item.requires[0]), id];
+    return [...next, id];
+  }
+  // A choice made by the user: never refused. What else had to change is said, and can be undone.
+  function choose(patch, picked) {
+    const before = state;
+    const next = { ...state, ...patch };
+    if (patch.tyre) next.lift = Math.max(state.lift, byId(config.tyres, patch.tyre).minLift || 0);
+    const after = settle(config, next).state;
+    const added = after.accessories.filter((id) => id !== picked && !before.accessories.includes(id));
+    const removed = before.accessories.filter((id) => id !== picked && !after.accessories.includes(id));
+    const said = [
+      added.length && `Also added: ${names(added)}.`,
+      removed.length && `Also taken off: ${names(removed)}.`,
+      patch.lift === undefined && after.lift !== before.lift && `Also raised to the ${byId(config.lifts.map((l) => ({ ...l, id: l.mm })), after.lift).name}, which these tyres need.`,
+      !patch.tyre && after.tyre !== before.tyre && `Tyres changed to ${byId(config.tyres, after.tyre).size}, to suit.`,
+    ].filter(Boolean).join(' ');
+    set(after, said, said ? before : null);
+  }
 
   function unique(name) {
     let result = name;
@@ -136,12 +164,14 @@ export function createCustomise(config, { box, apply, has, say }) {
   function save(name) {
     builds.push({ name: unique(name.trim().slice(0, 60) || `Build ${builds.length + 1}`), state: structuredClone(state) });
     draft = '';
+    undo = null;
     message = store() ? `Saved "${builds.at(-1).name}".` : 'Could not save in this browser. Use Export to keep it.';
     render();
     say(message);
   }
 
   function importText(text) {
+    undo = null;
     try {
       const { builds: added, repaired, skipped } = readBuilds(config, text);
       for (const build of added) builds.push({ ...build, name: unique(build.name) });
@@ -170,9 +200,9 @@ export function createCustomise(config, { box, apply, has, say }) {
     if (label) node.setAttribute('aria-label', label);
     return node;
   };
-  function choice(type, group, value, text, checked, onchange, why) {
-    const input = el('input', { type, name: group, id: `opt-${group}-${value}`, value, checked, disabled: !!why, onchange });
-    return el('label', { className: 'option' }, input, el('span', {}, text, why && el('small', { textContent: why })));
+  function choice(type, group, value, text, checked, onchange, extra) {
+    const input = el('input', { type, name: group, id: `opt-${group}-${value}`, value, checked, onchange });
+    return el('label', { className: 'option' }, input, el('span', {}, text, extra && el('small', { textContent: extra })));
   }
   const swatch = (hex) => { const node = el('i', { className: 'swatch' }); node.style.background = hex; return node; };
   const picker = (id, label, value, pick) => el('label', { className: 'option' },
@@ -217,7 +247,8 @@ export function createCustomise(config, { box, apply, has, say }) {
     });
 
     box.replaceChildren(
-      el('p', { id: 'custom-message', className: 'option-note', textContent: message, hidden: !message }),
+      el('div', { id: 'custom-message', hidden: !message }, el('span', { textContent: message }),
+        undo && button('custom-undo', 'Undo', () => set(undo, 'Undone.'))),
       el('dl', { id: 'custom-numbers', className: 'numbers' },
         // the roof-equipment line only when there is some
         ...numbers.filter(([, v], i) => i !== 1 || v !== numbers[0][1]).map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v })))),
@@ -226,23 +257,20 @@ export function createCustomise(config, { box, apply, has, say }) {
         el('label', { className: 'option' }, el('span', { textContent: 'Roof' }), roof),
         roofKind === 'custom' && picker('opt-roof-custom', 'Roof colour', state.roof, (hex) => ({ roof: hex })),
         note('Screen colours are matched by eye from photos.')),
-      section('Wheels', ...config.wheels.filter((w) => has(w.id)).map((w) => choice('radio', 'wheel', w.id, w.name, state.wheel === w.id, () => change({ wheel: w.id })))),
+      section('Wheels', ...config.wheels.filter((w) => has(w.id)).map((w) => choice('radio', 'wheel', w.id, w.name, state.wheel === w.id, () => choose({ wheel: w.id })))),
       section('Tyres', note(`Only ${rim}-inch tyres fit this wheel; other rim sizes are not listed.`),
-        ...fitting.filter((t) => has(t.id)).map((t) => choice('radio', 'tyre', t.id, t.size, state.tyre === t.id, () => change({ tyre: t.id }),
-          (t.minLift || 0) > state.lift ? `Needs a ${t.minLift} mm lift or more.` : '')),
+        ...fitting.filter((t) => has(t.id)).map((t) => choice('radio', 'tyre', t.id, t.size, state.tyre === t.id, () => choose({ tyre: t.id }),
+          (t.minLift || 0) > state.lift ? `Also raises it by ${t.minLift} mm` : '')),
         note(tyre.warn || tyre.note || 'No rubbing expected (estimate).'),
         diameter > config.rules.spareWarnOver && note(config.rules.spareWarn)),
-      section('Suspension height', ...config.lifts.map((l) => choice('radio', 'lift', l.mm, l.name, state.lift === l.mm, () => change({ lift: l.mm }))),
+      section('Suspension height', ...config.lifts.map((l) => choice('radio', 'lift', l.mm, l.name, state.lift === l.mm, () => choose({ lift: l.mm }))),
         note(byId(config.lifts.map((l) => ({ ...l, id: l.mm })), state.lift).note || 'As it left the factory.')),
       section('Window tint', ...config.tints.map((t) => choice('radio', 'tint', t.id, t.name, state.tint === t.id, () => change({ tint: t.id }))), note(config.tintNote)),
       items.length ? section('Accessories', ...items.flatMap((a) => {
         const on = state.accessories.includes(a.id);
         const missing = a.requires && !a.requires.some((id) => state.accessories.includes(id));
-        const why = missing ? `Needs: ${a.requires.map((id) => byId(config.accessories, id).name.toLowerCase()).join(' or ')}.` : '';
-        const toggle = () => {
-          const rest = state.accessories.filter((id) => id !== a.id && !a.excludes?.includes(id) && !byId(config.accessories, id).excludes?.includes(a.id));
-          change({ accessories: on ? state.accessories.filter((id) => id !== a.id) : [...rest, a.id] });
-        };
+        const why = missing ? `Also adds: ${accessory(a.requires[0]).name.toLowerCase()}` : '';
+        const toggle = () => choose({ accessories: on ? state.accessories.filter((id) => id !== a.id) : fit(state.accessories, a.id) }, a.id);
         return [choice('checkbox', 'acc', a.id, a.name, on, toggle, why), on && a.note && note(a.note)];
       })) : null,
       section('My Builds',
