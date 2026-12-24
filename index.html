@@ -106,9 +106,15 @@
           </select>
         </label>
         <span class="bar-divider" aria-hidden="true"></span>
+        <button class="bar-button" popovertarget="open-menu">Open</button>
         <button id="labels-toggle" class="bar-button" aria-pressed="false">Labels</button>
         <button id="reset-view" class="bar-button" aria-label="Reset camera view" title="Reset view (R)">Reset</button>
       </div>
+    </div>
+
+    <div id="open-menu" class="open-menu" popover aria-label="Doors, bonnet, windows and steering">
+      <div id="open-list"></div>
+      <div class="info-actions"><button id="open-all" class="action-button">Open all</button><button id="close-all" class="action-button">Close all</button></div>
     </div>
 
     <button id="help-button" class="quiet-button help-button" aria-label="Show keyboard and navigation shortcuts">Shortcuts</button>

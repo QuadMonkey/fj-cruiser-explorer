@@ -5,6 +5,7 @@ import { TrackballOrbitControls } from './TrackballOrbitControls.js';
 import { createStage, createMaterial } from './scene.js';
 import { createPicker } from './picking.js';
 import { createLabels } from './labels.js';
+import { createMotions } from './motions.js';
 import { createDirectory, createInfoPanel } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -121,9 +122,15 @@ async function start() {
   } catch (error) {
     console.warn(`components.json not loaded: ${error.message}`);
   }
+  data ||= {};
+  try {
+    data.config = await (await request('assets/config.json')).json();
+  } catch (error) {
+    console.warn(`config.json not loaded: ${error.message}`);
+  }
   progress(0.05, 'Loading the body');
   const first = await loadModel(MODELS[0][0], (f) => progress(0.05 + f * 0.9));
-  await run(stage, data || {}, first);
+  await run(stage, data, first);
 }
 
 async function run(stage, data, first) {
@@ -157,7 +164,7 @@ async function run(stage, data, first) {
     });
     const points = hull(meshes);
     part.meshes.push(...meshes);
-    part.instances.push({ hull: points, box: new THREE.Box3().setFromPoints(points) });
+    part.instances.push({ object, hull: points, box: new THREE.Box3().setFromPoints(points) });
   }
 
   function addModel(model, file, label) {
@@ -195,10 +202,12 @@ async function run(stage, data, first) {
         addInstance(part, copy);
       }
     }
+    motions.apply();
     if (selected && !selected.fitted) select(null);
     return true;
   }
 
+  const motions = createMotions(data.config?.motions, byId, parts, reduced, () => { drawMotions(); labelsDirty = true; requestRender(); });
   const picker = createPicker(renderer, scene, camera, parts);
   const hidden = new Set();
   const ghost = new Set();
@@ -248,7 +257,7 @@ async function run(stage, data, first) {
     const r = new THREE.Vector3().crossVectors(up, d).normalize();
     const u = new THREE.Vector3().crossVectors(d, r);
     const points = [];
-    for (const part of parts) if (part.shown) for (const i of part.instances) points.push(...i.hull);
+    for (const part of parts) if (part.shown) for (const i of part.instances) points.push(...(i.moved ? i.hull.map((p) => p.clone().applyMatrix4(i.moved)) : i.hull));
     if (!points.length) return { center: home.center.clone(), distance: fitDistance(home.radius), aspect: 1 };
     const center = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
     const limit = freeTan();
@@ -299,6 +308,7 @@ async function run(stage, data, first) {
     const interval = now - last;
     last = now;
     let busy = controls.update(now) || controls.moving;
+    if (motions.update(now)) busy = labelsDirty = true;
 
     const inset = insets();
     for (const [axis, goal] of [['x', Math.round((inset.left - inset.right) / 2)], ['y', Math.round((inset.top - inset.bottom) / 2)]]) {
@@ -626,8 +636,32 @@ async function run(stage, data, first) {
     fail('The graphics context was lost.', 'Close other heavy 3D pages, then try again.');
   });
 
+  // ---- opening parts
+  function drawMotions() {
+    const box = $('open-list');
+    if (box.childElementCount !== motions.list().length) {
+      box.replaceChildren(...motions.list().map((m) => {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.dataset.motion = m.id;
+        if (m.signed) Object.assign(input, { type: 'range', min: -1, max: 1, step: 0.05, oninput: () => motions.set(m.id, -input.value) });
+        else Object.assign(input, { type: 'checkbox', onchange: () => motions.set(m.id, input.checked ? 1 : 0) });
+        label.append(input, m.name);
+        return label;
+      }));
+    }
+    for (const input of box.querySelectorAll('input')) {
+      const { goal } = motions.get(input.dataset.motion);
+      if (input.type === 'range') input.value = -goal; else input.checked = !!goal;
+    }
+  }
+  $('open-all').onclick = () => motions.all(1);
+  $('close-all').onclick = () => { motions.all(0); motions.set('steering', 0); };
+
   // A model has arrived: list it, and reframe if the user has not moved the camera.
   function arrived() {
+    motions.apply();
+    drawMotions();
     measure();
     controls.maxDistance = home.radius * 40;
     controls.minDistance = home.radius * 0.12;
@@ -639,6 +673,7 @@ async function run(stage, data, first) {
 
   // ---- test interface
   Object.assign(api, {
+    open: (id, amount = 1) => (id === 'all' ? motions.all(amount) : motions.set(id, amount)),
     view,
     select: (id) => select(id, { focus: true, reveal: true }),
     // x, y in CSS pixels from the canvas corner; returns a component id or null.

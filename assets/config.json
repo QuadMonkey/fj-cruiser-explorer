@@ -1,0 +1,16 @@
+{
+  "motions": [
+    {"id": "front_door_l", "name": "Front left door", "members": ["front_door_l", "front_door_cladding_l", "front_door_frame_l", "door_handle_front_l", "door_mirror_l", "door_trim_front_l"], "pivot": [838, -712, 900], "axis": [0, 0, 1], "amount": -70, "duration": 900, "estimate": true},
+    {"id": "front_door_r", "name": "Front right door", "members": ["front_door_r", "front_door_cladding_r", "front_door_frame_r", "door_handle_front_r", "door_mirror_r", "door_trim_front_r"], "pivot": [-838, -712, 900], "axis": [0, 0, 1], "amount": 70, "duration": 900, "estimate": true},
+    {"id": "access_door_l", "name": "Rear left door", "members": ["access_door_l", "access_door_cladding_l", "access_door_frame_l", "access_door_glass_l", "door_trim_access_l"], "pivot": [838, 885, 900], "axis": [0, 0, 1], "amount": 90, "duration": 900, "requires": ["front_door_l"]},
+    {"id": "access_door_r", "name": "Rear right door", "members": ["access_door_r", "access_door_cladding_r", "access_door_frame_r", "access_door_glass_r", "door_trim_access_r"], "pivot": [-838, 885, 900], "axis": [0, 0, 1], "amount": -90, "duration": 900, "requires": ["front_door_r"]},
+    {"id": "window_l", "name": "Left window", "members": ["front_door_glass_l"], "parent": "front_door_l", "pivot": [-1518, 0, 677], "axis": [0, 1, 0], "amount": 8.7, "duration": 1600, "estimate": true},
+    {"id": "window_r", "name": "Right window", "members": ["front_door_glass_r"], "parent": "front_door_r", "pivot": [1518, 0, 677], "axis": [0, 1, 0], "amount": -8.7, "duration": 1600, "estimate": true},
+    {"id": "bonnet", "name": "Bonnet", "members": ["bonnet", "scoop_panel", "scoop_mesh", "washer_nozzles"], "pivot": [0, -1000, 1225], "axis": [1, 0, 0], "amount": -50, "duration": 1100, "estimate": true},
+    {"id": "rear_door", "name": "Rear door", "members": ["rear_door", "rear_door_cladding", "rear_door_handle", "rear_door_trim", "rear_wiper", "spoiler_rear", "stop_lamp_high", "spare_carrier", "spare_cover", "badge_rear", "badge_fj_cruiser"], "slots": [4], "pivot": [668, 2172, 1100], "axis": [0, 0, 1], "amount": -90, "duration": 1200, "estimate": true},
+    {"id": "rear_glass", "name": "Rear glass", "members": ["rear_glass"], "parent": "rear_door", "pivot": [0, 1862, 1702], "axis": [1, 0, 0], "amount": 62, "duration": 900, "estimate": true},
+    {"id": "steering", "name": "Steering", "signed": true, "members": ["steering_wheel"], "pivot": [-390, -330, 1130], "axis": [0, 0.891, 0.454], "amount": 540, "duration": 900, "with": ["steer_l", "steer_r"], "estimate": true},
+    {"id": "steer_l", "hidden": true, "signed": true, "members": ["front_knuckle_l"], "slots": [0], "pivot": [740, -1345, 315], "axis": [-0.274, -0.014, 0.962], "amount": 30, "duration": 900, "estimate": true},
+    {"id": "steer_r", "hidden": true, "signed": true, "members": ["front_knuckle_r"], "slots": [2], "pivot": [-740, -1345, 315], "axis": [0.274, -0.014, 0.962], "amount": 30, "duration": 900, "estimate": true}
+  ]
+}
