@@ -551,6 +551,7 @@ async function run(stage, data, first) {
   function enterInside(seat) {
     if (!inside) controls.moveTo(camera.position.clone(), controls.target.clone(), camera.up.clone(), 0); // stop any glide
     inside = { seat, yaw: Math.PI, pitch: -0.08 };
+    scene.environmentIntensity = 1.9; // eyes adjust to the cabin
     controls.enabled = false;
     camera.fov = width < height ? 85 : 62;
     camera.updateProjectionMatrix();
@@ -562,6 +563,7 @@ async function run(stage, data, first) {
   function leaveInside() {
     if (!inside) return;
     inside = null;
+    scene.environmentIntensity = 1;
     controls.enabled = true;
     camera.fov = OUTSIDE_FOV;
     camera.position.copy(outsidePose.position);

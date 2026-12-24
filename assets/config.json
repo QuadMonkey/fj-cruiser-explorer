@@ -2,7 +2,7 @@
   "seats": [
     {"id":"driver","name":"Inside: driver","eye":[-3.9,13.3,-1.5]},
     {"id":"passenger","name":"Inside: passenger seat","eye":[3.9,13.3,-1.5]},
-    {"id":"rear","name":"Inside: rear seat","eye":[-3.5,13.4,-9]}
+    {"id":"rear","name":"Inside: rear seat","eye":[0,14.2,-10.5]}
   ],
   "paintGroups": [
     {"id":"final","name":"Final Edition (the only factory colour)"},

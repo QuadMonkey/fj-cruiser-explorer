@@ -53,13 +53,13 @@ const MATERIALS = {
   rubber: [0x262626, 0, 0.82, 0.5],
   // interior
   fabric_beige: [0xb3a07a, 0, 0.95, 1.4, { weave: true, sheen: 0.4, sheenRoughness: 0.8, sheenColor: 0xd8c9a6, specularIntensity: 0.3 }],
-  vinyl_black: [0x232325, 0, 0.55, 0.7],
-  plastic_dark: [0x353638, 0, 0.62, 0.9],
-  plastic_grey: [0x6e6f71, 0, 0.55, 0.9],
+  vinyl_black: [0x343436, 0, 0.62, 0.6],
+  plastic_dark: [0x4b4c4e, 0, 0.66, 0.7],
+  plastic_grey: [0x5b5d60, 0, 0.7, 0.7],
   trim_beige: [0xc9b78f, 0.05, 0.42, 0, coat(0.1)],
   carpet: [0x2a2a2c, 0, 1, 1.5, { specularIntensity: 0.15 }],
   headliner: [0xb9b6ac, 0, 0.98, 1, { specularIntensity: 0.15 }],
-  leather_black: [0x222224, 0, 0.46, 1.2],
+  leather_black: [0x303032, 0, 0.52, 0.8],
   gauge_face: [0x0b0b0c, 0, 0.5, 0],
   gauge_text: [0xe6e6e0, 0, 0.5, 0, { glow: 0.22 }],
   gauge_needle: [0xd9481a, 0, 0.4, 0, { glow: 0.3 }],
@@ -96,16 +96,21 @@ float vnoise(vec3 p) {
   return mix(mix(mix(hash13(i), hash13(i + vec3(1,0,0)), f.x), mix(hash13(i + vec3(0,1,0)), hash13(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(hash13(i + vec3(0,0,1)), hash13(i + vec3(1,0,1)), f.x), mix(hash13(i + vec3(0,1,1)), hash13(i + vec3(1,1,1)), f.x), f.y), f.z);
 }\n`;
+      head += `uniform mat3 normalMatrix;
+float grainHeight(vec3 p) { return vnoise(p)${weave ? ' + 0.3 * sin(p.x * 3.5) * sin((p.y + p.z) * 3.5)' : ''}; }
+`;
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
   float fade = 1.0 - smoothstep(0.6, 1.6, length(fwidth(vObjPos)) * 60.0);
-  float h = fade > 0.0 ? (vnoise(vObjPos * 60.0) - 0.5${weave ? ' + 0.3 * sin(vObjPos.x * 210.0) * sin((vObjPos.y + vObjPos.z) * 210.0)' : ''}) * fade : 0.0;
-  vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
-  vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
-  float det = dot(sx, r1);
-  vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * 0.006 * uGrain;
-  normal = normalize(abs(det) * normal - g);
+  if (fade > 0.0) {
+    // Slope measured on the part itself: screen-space derivatives would show as blocks up close.
+    vec3 p = vObjPos * 60.0; const float e = 0.2;
+    float h0 = grainHeight(p);
+    vec3 slope = vec3(grainHeight(p + vec3(e,0,0)) - h0, grainHeight(p + vec3(0,e,0)) - h0, grainHeight(p + vec3(0,0,e)) - h0) / e;
+    slope = normalMatrix * slope * (gl_FrontFacing ? 1.0 : -1.0);
+    normal = normalize(normal - (slope - normal * dot(slope, normal)) * 0.3 * uGrain * fade);
+  }
 }`);
     }
     shader.fragmentShader = head + shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
