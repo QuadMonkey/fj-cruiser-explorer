@@ -1,0 +1,311 @@
+// Renderer, studio lighting, materials and the post-processing chain.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
+
+const coat = (rough) => ({ clearcoat: 1, clearcoatRoughness: rough });
+// Adds the reflection at full strength over what is behind, which alpha only dims.
+const clear = (opacity) => ({ transparent: true, opacity, depthWrite: false, forceSinglePass: true,
+  blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
+const lens = { transparent: true, opacity: 0.86, depthWrite: false, forceSinglePass: true, ...coat(0.04) };
+
+// name: [colour, metalness, roughness, grain strength, extra MeshPhysicalMaterial params]
+const MATERIALS = {
+  paint: [0xc9b78f, 0.05, 0.42, 0, coat(0.03)],
+  paint_roof: [0xc9b78f, 0.05, 0.42, 0, coat(0.03)],
+  trim_black: [0x4a4b4c, 0, 0.55, 1],
+  satin_black: [0x2c2d2e, 0, 0.4, 0],
+  gloss_black: [0x08090a, 0, 0.14, 0, coat(0.06)],
+  chrome: [0xe8eaec, 1, 0.06, 0],
+  glass: [0x000000, 0, 0.03, 0, { ...clear(0.16), ior: 1.9 }],
+  glass_dark: [0x000000, 0, 0.03, 0, { ...clear(0.87), ior: 1.9 }],
+  lens_clear: [0x000000, 0, 0.04, 0, clear(0.1)],
+  lens_orange: [0xe8740c, 0, 0.12, 0, lens],
+  lens_red: [0x8c0a0a, 0, 0.12, 0, lens],
+  reflector: [0xdfe2e4, 1, 0.16, 0],
+  bulb: [0xfff6e0, 0, 0.2, 0],
+  mirror: [0xf2f4f5, 1, 0.02, 0],
+  plate_white: [0xe9e9e4, 0, 0.45, 0],
+  badge_silver: [0xc8cbcd, 1, 0.24, 0],
+  seal: [0x1c1c1d, 0, 0.75, 0.5],
+  underbody: [0x2a2b2c, 0.2, 0.65, 0.5],
+  wheel_silver: [0xb4b7ba, 0.85, 0.3, 0, coat(0.12)],
+  wheel_dark: [0x3c3f43, 0.85, 0.36, 0, coat(0.12)],
+  wheel_bronze: [0x7a5a36, 0.85, 0.36, 0, coat(0.12)],
+  wheel_black: [0x0e0f10, 0.4, 0.34, 0, coat(0.15)],
+  steel_wheel: [0x8d9195, 0.7, 0.42, 0],
+  tyre: [0x48484a, 0, 0.8, 0.6, { specularIntensity: 0.6 }],
+  tyre_text: [0x5a5a5c, 0, 0.7, 0],
+  brake_disc: [0x77787a, 0.9, 0.42, 0],
+  cast_alu: [0xb4b7b9, 0.9, 0.46, 0.6],
+  machined_alu: [0xd8dadc, 1, 0.24, 0],
+  steel: [0x9a9da1, 1, 0.34, 0],
+  dark_steel: [0x46494d, 0.9, 0.42, 0.5],
+  stainless: [0xb2ab9f, 1, 0.32, 0],
+  heatshield: [0xc0c2c1, 0.9, 0.45, 0.5],
+  cast_iron: [0x4a4b50, 0.8, 0.6, 0.6],
+  copper: [0xb87352, 1, 0.34, 0],
+  spring_paint: [0x1b1d20, 0.2, 0.34, 0, coat(0.16)],
+  black_paint: [0x101113, 0.2, 0.34, 0, coat(0.16)],
+  black_plastic: [0x141516, 0, 0.45, 0.6],
+  rubber: [0x262626, 0, 0.82, 0.5],
+};
+
+// Names not in the table (interior, later stages) keep the colour the model file gave them.
+export function createMaterial(name, source) {
+  const [color, metalness, roughness, grain, extra] = MATERIALS[name]
+    || [source?.color ?? 0x8a8d90, source?.metalness ?? 0.3, source?.roughness ?? 0.5, 0];
+  const material = new THREE.MeshPhysicalMaterial({ color, metalness, roughness, side: THREE.DoubleSide, ...extra });
+  material.name = name;
+  material.userData.baseColor = material.color.clone();
+  const { transparent, opacity, depthWrite, blending } = material;
+  material.userData.base = { transparent, opacity, depthWrite, blending };
+  const rim = material.userData.rim = { value: 0 };
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uRim = rim;
+    let head = 'uniform float uRim;\n';
+    if (grain) {
+      // Mesh-local position, so the pattern stays on the part. Fades out before it can shimmer.
+      shader.uniforms.uGrain = { value: grain };
+      shader.vertexShader = 'varying vec3 vObjPos;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvObjPos = position;');
+      head += `uniform float uGrain;
+varying vec3 vObjPos;
+float hash13(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+float vnoise(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash13(i), hash13(i + vec3(1,0,0)), f.x), mix(hash13(i + vec3(0,1,0)), hash13(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash13(i + vec3(0,0,1)), hash13(i + vec3(1,0,1)), f.x), mix(hash13(i + vec3(0,1,1)), hash13(i + vec3(1,1,1)), f.x), f.y), f.z);
+}\n`;
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  float fade = 1.0 - smoothstep(0.6, 1.6, length(fwidth(vObjPos)) * 60.0);
+  float h = fade > 0.0 ? (vnoise(vObjPos * 60.0) - 0.5) * fade : 0.0;
+  vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+  vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+  float det = dot(sx, r1);
+  vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * 0.006 * uGrain;
+  normal = normalize(abs(det) * normal - g);
+}`);
+    }
+    shader.fragmentShader = head + shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+totalEmissiveRadiance += vec3(0.17, 0.62, 0.57) * uRim * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);`);
+  };
+  material.customProgramCacheKey = () => (grain ? 'grain' : 'plain');
+  return material;
+}
+
+// Car studio: dim grey room with long softboxes running the length of the vehicle (Z),
+// so the body sides and roof carry long clean highlights. Fixed: reflections move as you orbit.
+function studioEnvironment(renderer) {
+  const scene = new THREE.Scene();
+  const glow = (color) => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), glow(new THREE.Color(0.16, 0.16, 0.165))));
+  const panel = (w, h, intensity, x, y, z) => {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glow(new THREE.Color().setScalar(intensity)));
+    mesh.position.set(x, y, z).setLength(16);
+    mesh.lookAt(0, 0, 0);
+    scene.add(mesh);
+  };
+  panel(9, 24, 2.4, 0, 1, 0); // overhead
+  panel(26, 2.6, 3.2, 1, 0.55, 0); // long strips, left and right
+  panel(26, 2.6, 2.6, -1, 0.55, 0);
+  panel(26, 0.8, 1.2, 1, 0.02, 0); // thin waist-height lines
+  panel(26, 0.8, 1.2, -1, 0.02, 0);
+  panel(10, 7, 3, 0.6, 0.7, 1); // front key
+  panel(12, 6, 2.6, -0.4, 0.6, -1); // rear key
+  panel(24, 24, 0.7, 0, -1, 0); // floor bounce, for the underside
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const texture = pmrem.fromScene(scene, 0.004).texture;
+  pmrem.dispose();
+  return texture;
+}
+
+// Plain dark grey with a soft glow; main.js slides it to stay behind the vehicle.
+function backdrop() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createRadialGradient(256, 256, 0, 256, 256, 340);
+  gradient.addColorStop(0, '#77777a');
+  gradient.addColorStop(0.5, '#5c5c5f');
+  gradient.addColorStop(1, '#404042');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 512, 512);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+const QUAD_VERTEX = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+
+// Scene render (MSAA, HalfFloat) plus a half-resolution depth-only ambient occlusion.
+// GTAOPass is not part of the vendored addons, hence this small one.
+class SceneAOPass extends Pass {
+  constructor(scene, camera) {
+    super();
+    this.scene = scene;
+    this.camera = camera;
+    this.ao = true;
+    this.needsSwap = true;
+    this.target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) });
+    this.aoTarget = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+    this.aoMaterial = new THREE.ShaderMaterial({
+      uniforms: { tDepth: { value: this.target.depthTexture }, projection: { value: new THREE.Matrix4() }, inverse: { value: new THREE.Matrix4() }, texel: { value: new THREE.Vector2() } },
+      vertexShader: QUAD_VERTEX,
+      fragmentShader: `uniform sampler2D tDepth; uniform mat4 projection, inverse; uniform vec2 texel; varying vec2 vUv;
+vec3 viewPos(vec2 uv) { vec4 p = inverse * vec4(vec3(uv, texture2D(tDepth, uv).x) * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
+void main() {
+  if (texture2D(tDepth, vUv).x >= 1.0) { gl_FragColor = vec4(1.0); return; }
+  vec3 p = viewPos(vUv);
+  vec3 r = viewPos(vUv + vec2(texel.x, 0)) - p, l = p - viewPos(vUv - vec2(texel.x, 0));
+  vec3 u = viewPos(vUv + vec2(0, texel.y)) - p, d = p - viewPos(vUv - vec2(0, texel.y));
+  vec3 n = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(d.z) ? u : d));
+  float angle = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832;
+  float radius = 1.2, occlusion = 0.0;
+  float screen = radius * projection[1][1] * 0.5 / -p.z;
+  for (int i = 0; i < 16; i++) {
+    float k = (float(i) + 0.5) / 16.0, a = angle + float(i) * 2.3999;
+    vec2 uv = vUv + vec2(cos(a) * texel.x / texel.y, sin(a)) * screen * sqrt(k);
+    vec3 v = viewPos(uv) - p;
+    float len = length(v);
+    occlusion += max(dot(n, v / max(len, 1e-4)) - 0.08, 0.0) * (1.0 - smoothstep(radius * 0.7, radius * 1.6, len));
+  }
+  gl_FragColor = vec4(vec3(pow(clamp(1.0 - occlusion / 16.0 * 2.4, 0.0, 1.0), 1.6)), 1.0);
+}`,
+    });
+    this.composite = new THREE.ShaderMaterial({
+      uniforms: { tColor: { value: this.target.texture }, tAO: { value: this.aoTarget.texture }, tDepth: { value: this.target.depthTexture }, nearFar: { value: new THREE.Vector2() }, texel: { value: new THREE.Vector2() }, strength: { value: 1 } },
+      vertexShader: QUAD_VERTEX,
+      fragmentShader: `uniform sampler2D tColor, tAO, tDepth; uniform vec2 texel, nearFar; uniform float strength; varying vec2 vUv;
+float viewZ(vec2 uv) { return nearFar.x * nearFar.y / (nearFar.y - texture2D(tDepth, uv).x * (nearFar.y - nearFar.x)); }
+void main() {
+  float ao = 0.0, total = 1e-4, z = viewZ(vUv);
+  for (int x = -1; x <= 2; x++) for (int y = -1; y <= 2; y++) {
+    vec2 uv = vUv + (vec2(x, y) - 0.5) * texel;
+    float w = 1.0 / (0.001 + abs(viewZ(uv) - z) * 30.0 / z);
+    ao += texture2D(tAO, uv).r * w; total += w;
+  }
+  vec4 color = texture2D(tColor, vUv);
+  gl_FragColor = vec4(color.rgb * mix(1.0, ao / total, strength), color.a);
+}`,
+    });
+    this.quad = new FullScreenQuad(this.composite);
+  }
+
+  setSize(width, height) {
+    this.target.setSize(width, height);
+    const w = Math.max(1, width >> 1), h = Math.max(1, height >> 1);
+    this.aoTarget.setSize(w, h);
+    this.aoMaterial.uniforms.texel.value.set(1 / w, 1 / h);
+    this.composite.uniforms.texel.value.set(1 / w, 1 / h);
+  }
+
+  render(renderer, writeBuffer) {
+    renderer.setRenderTarget(this.target);
+    renderer.render(this.scene, this.camera);
+    this.composite.uniforms.strength.value = this.ao ? 1 : 0;
+    if (this.ao) {
+      this.aoMaterial.uniforms.projection.value.copy(this.camera.projectionMatrix);
+      this.aoMaterial.uniforms.inverse.value.copy(this.camera.projectionMatrixInverse);
+      this.quad.material = this.aoMaterial;
+      renderer.setRenderTarget(this.aoTarget);
+      this.quad.render(renderer);
+    }
+    this.composite.uniforms.nearFar.value.set(this.camera.near, this.camera.far);
+    this.quad.material = this.composite;
+    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
+    this.quad.render(renderer);
+  }
+}
+
+// Silhouette of the meshes on layer 1 (the selected part), about 2 px wide.
+class OutlinePass extends Pass {
+  constructor(scene, camera) {
+    super();
+    this.scene = scene;
+    this.camera = camera;
+    this.active = false;
+    this.mask = new THREE.WebGLRenderTarget(1, 1);
+    this.white = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    this.material = new THREE.ShaderMaterial({
+      uniforms: { tColor: { value: null }, tMask: { value: this.mask.texture }, texel: { value: new THREE.Vector2() }, outlined: { value: 0 } },
+      vertexShader: QUAD_VERTEX,
+      fragmentShader: `uniform sampler2D tColor, tMask; uniform vec2 texel; uniform float outlined; varying vec2 vUv;
+void main() {
+  vec4 color = texture2D(tColor, vUv);
+  if (outlined > 0.5 && texture2D(tMask, vUv).r < 0.5) {
+    float edge = 0.0;
+    for (int i = 0; i < 8; i++) { float a = float(i) * 0.7854; edge = max(edge, texture2D(tMask, vUv + vec2(cos(a), sin(a)) * texel * 2.0).r); }
+    color.rgb = mix(color.rgb, vec3(0.50, 0.88, 0.85), edge);
+  }
+  gl_FragColor = color;
+}`,
+    });
+    this.quad = new FullScreenQuad(this.material);
+  }
+
+  setSize(width, height) {
+    this.mask.setSize(width, height);
+    this.material.uniforms.texel.value.set(1 / width, 1 / height);
+  }
+
+  render(renderer, writeBuffer, readBuffer) {
+    if (this.active) {
+      const { background } = this.scene, layers = this.camera.layers.mask;
+      this.scene.background = null;
+      this.scene.overrideMaterial = this.white;
+      this.camera.layers.set(1);
+      renderer.setRenderTarget(this.mask);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(this.scene, this.camera);
+      this.camera.layers.mask = layers;
+      this.scene.overrideMaterial = null;
+      this.scene.background = background;
+    }
+    this.material.uniforms.outlined.value = this.active ? 1 : 0;
+    this.material.uniforms.tColor.value = readBuffer.texture;
+    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
+    this.quad.render(renderer);
+  }
+}
+
+export function createStage(container) {
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.NeutralToneMapping; // keeps paint colours close to the chosen hex
+  renderer.toneMappingExposure = 1;
+  renderer.info.autoReset = false;
+  container.appendChild(renderer.domElement);
+  renderer.domElement.tabIndex = 0;
+  renderer.domElement.setAttribute('aria-label', 'Vehicle model. Arrow keys rotate, plus and minus zoom, R resets.');
+
+  const scene = new THREE.Scene();
+  scene.background = backdrop();
+  scene.environment = studioEnvironment(renderer);
+  const camera = new THREE.PerspectiveCamera(24, 1, 0.5, 1000);
+
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));
+  const scenePass = new SceneAOPass(scene, camera);
+  composer.addPass(scenePass);
+  composer.addPass(new OutputPass());
+  const outline = new OutlinePass(scene, camera);
+  composer.addPass(outline);
+  composer.addPass(new SMAAPass());
+
+  let scale = 0;
+  const setQuality = (ratio, ao, width, height) => {
+    scenePass.ao = ao;
+    const next = `${ratio}|${width}|${height}`;
+    if (next === scale) return;
+    scale = next;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(width, height, false);
+    composer.setPixelRatio(ratio);
+    composer.setSize(width, height);
+  };
+
+  return { renderer, scene, camera, composer, outline, setQuality };
+}
