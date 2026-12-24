@@ -1,16 +1,92 @@
 {
+  "seats": [
+    {"id":"driver","name":"Inside: driver","eye":[-3.9,13.3,-1.5]},
+    {"id":"passenger","name":"Inside: passenger seat","eye":[3.9,13.3,-1.5]},
+    {"id":"rear","name":"Inside: rear seat","eye":[-3.5,13.4,-9]}
+  ],
+  "paintGroups": [
+    {"id":"final","name":"Final Edition (the only factory colour)"},
+    {"id":"standard","name":"Standard FJ Cruiser, Japan, 2017"}
+  ],
+  "roofWhite": "#E8E8E3",
+  "paints": [
+    {"id":"final_beige","name":"Final Edition beige","code":"4U0 (dealer listings)","hex":"#C9B78F","group":"final","roof":"body"},
+    {"id":"white","name":"White","code":"058","hex":"#E8E8E3","group":"standard","roof":"body"},
+    {"id":"yellow","name":"Yellow","code":"5A3","hex":"#E5AE0D","group":"standard","roof":"white"},
+    {"id":"smoky_blue","name":"Smoky Blue","code":"8X0","hex":"#5F7C8E","group":"standard","roof":"white"},
+    {"id":"cement_grey","name":"Cement Gray Metallic","code":"1H5","hex":"#80858A","group":"standard","roof":"white","metallic":true},
+    {"id":"black","name":"Black","code":"202","hex":"#0C0D0E","group":"standard","roof":"white"},
+    {"id":"beige","name":"Beige","code":"4V6","hex":"#BCA77F","group":"standard","roof":"white"}
+  ],
+  "wheels": [
+    {"id":"wheel_20_alloy","name":"20-inch alloy (factory)","rim":20},
+    {"id":"wheel_17_steel","name":"17-inch steel (factory option)","rim":17},
+    {"id":"wheel_17_alloy","name":"17-inch alloy (factory option)","rim":17},
+    {"id":"wheel_photo","name":"17-inch bronze, as on the photo car","rim":17},
+    {"id":"wheel_mesh8","name":"17-inch black mesh (generic design)","rim":17},
+    {"id":"wheel_beadlock","name":"17-inch black ring style (generic design)","rim":17}
+  ],
+  "tyres": [
+    {"id":"tyre_245_60r20","size":"245/60R20","note":"Factory size."},
+    {"id":"tyre_265_60r20","size":"265/60R20","minLift":25,"warn":"May touch the wheel-arch liner (estimate)."},
+    {"id":"tyre_275_60r20","size":"275/60R20","minLift":50,"warn":"Liner and body mount may need trimming (estimate)."},
+    {"id":"tyre_265_70r17","size":"265/70R17","note":"Factory size."},
+    {"id":"tyre_275_70r17","size":"275/70R17","warn":"Slight rubbing risk at full steering lock (estimate)."},
+    {"id":"tyre_265_75r17","size":"265/75R17","minLift":25,"warn":"May touch the mud flap and liner (estimate)."},
+    {"id":"tyre_285_70r17","size":"285/70R17","minLift":50,"warn":"Liner, mud flap and front body mount may need trimming (estimate)."},
+    {"id":"tyre_255_80r17","size":"255/80R17","minLift":50,"warn":"Liner and body mount may need trimming (estimate)."},
+    {"id":"tyre_285_75r17","size":"285/75R17","minLift":75,"warn":"Body mount and liner trimming likely (estimate)."},
+    {"id":"tyre_315_70r17","size":"315/70R17","minLift":75,"warn":"Needs cutting, offset wheels and bumper work (estimate)."}
+  ],
+  "lifts": [
+    {"mm":0,"name":"Factory height"},
+    {"mm":25,"name":"25 mm lift","note":"Spacers, factory upper arms."},
+    {"mm":50,"name":"50 mm lift","note":"Longer springs and shocks. In Japan a height change over 40 mm generally needs an inspection."},
+    {"mm":75,"name":"75 mm lift","note":"Needs replacement upper arms; a front differential drop is optional. In Japan a height change over 40 mm generally needs an inspection."}
+  ],
+  "tints": [
+    {"id":"factory","name":"Factory glass"},
+    {"id":"light","name":"Light tint","opacity":{"glass":0.4,"glass_dark":0.9}},
+    {"id":"medium","name":"Medium tint","opacity":{"glass":0.65,"glass_dark":0.93}},
+    {"id":"dark","name":"Dark tint","opacity":{"glass":0.88,"glass_dark":0.97}}
+  ],
+  "tintParts": "door_glass|quarter_glass|rear_glass",
+  "tintNote": "Japan limits tinting on the front side windows. Information only.",
+  "accessories": [
+    {"id":"side_step","name":"Side steps (factory)","parts":["side_step_l","side_step_r"],"excludes":["rock_slider"]},
+    {"id":"rock_slider","name":"Rock sliders","parts":["rock_slider_l","rock_slider_r"],"excludes":["side_step"]},
+    {"id":"rack_full","name":"Full-length roof rack","parts":["roof_rack_full"],"excludes":["rack_half","basket"],"height":130},
+    {"id":"rack_half","name":"Half-length roof rack","parts":["roof_rack_half"],"excludes":["rack_full","basket"],"height":130},
+    {"id":"basket","name":"Roof basket","parts":["roof_basket"],"excludes":["rack_full","rack_half"],"height":150},
+    {"id":"bull_bar","name":"Bull bar (replaces front bumper)","parts":["bull_bar"],"replaces":["bumper_front","bumper_corner_front_l","bumper_corner_front_r","fog_lamp_l","fog_lamp_r","skid_front"]},
+    {"id":"spot_lamps","name":"Spot lamps on the bull bar","parts":["spot_lamps"],"requires":["bull_bar"]},
+    {"id":"rear_bar","name":"Rear bar (replaces rear bumper)","parts":["rear_bar"],"replaces":["bumper_rear","bumper_corner_l","bumper_corner_r"]},
+    {"id":"rear_carrier","name":"Swing-out spare carrier","parts":["rear_carrier"],"requires":["rear_bar"],"replaces":["spare_carrier","spare_cover"],"hideSpare":true,"note":"On a real vehicle the carrier must be swung out before the rear door opens."},
+    {"id":"snorkel","name":"Snorkel (right side)","parts":["snorkel"],"excludes":["pod_right"],"note":"Check clearance to the aerial."},
+    {"id":"light_bar_screen","name":"Light bar above windscreen","parts":["light_bar_screen"],"excludes":["light_bar_rack"],"height":90,"note":"Expect some wind noise."},
+    {"id":"light_bar_rack","name":"Light bar on rack","parts":["light_bar_rack"],"requires":["rack_full","rack_half"],"excludes":["light_bar_screen"]},
+    {"id":"pod_left","name":"Pillar light, left","parts":["pod_light_l"]},
+    {"id":"pod_right","name":"Pillar light, right","parts":["pod_light_r"],"excludes":["snorkel"]}
+  ],
+  "rules": {"spareWarnOver":815,"spareWarn":"The spare on the rear door sticks out further: check the hinge load."},
+  "numbers": {"height":1840,"clearance":230,"factoryTyre":802.8},
+  "ride": {"onAxle":["front_knuckle_l","front_knuckle_r","rear_axle","rear_antiroll_bar"],"links":[{"id":"bonnet_struts","inner":[0,-1095,1185],"outer":[0,-1470,1135],"single":true,"motion":"bonnet"},{"id":"front_upper_arm","inner":[468,-1390,660],"outer":[645,-1350,648]},{"id":"front_lower_arm","inner":[330,-1325,365],"outer":[740,-1345,315]},{"id":"front_coilover","inner":[515,-1362,872],"outer":[560,-1440,368],"follow":0.56},{"id":"front_driveshaft","inner":[345,-1345,401],"outer":[728,-1345,401]},{"id":"front_tie_rod","inner":[362,-1565,468],"outer":[700,-1485,430]},{"id":"rear_lower_link","inner":[500,700,500],"outer":[540,1315,345]},{"id":"rear_upper_link","inner":[350,825,630],"outer":[300,1330,545]},{"id":"rear_spring","inner":[440,1390,680],"outer":[440,1390,452]},{"id":"rear_damper","inner":[538,1260,808],"outer":[610,1430,348]},{"id":"rear_lateral_rod","inner":[-430,1510,640],"outer":[520,1510,418],"single":true},{"id":"propshaft_rear","inner":[0,-101,580],"outer":[0,1085,420],"single":true}]},
+  "presets": [
+    {"id":"factory","name":"Factory Final Edition","state":{"paint":"final_beige","roof":"body","wheel":"wheel_20_alloy","tyre":"tyre_245_60r20","lift":0,"tint":"factory","accessories":["side_step"]}},
+    {"id":"photo","name":"Photo car","note":"Tyre size and accessories are estimated from photos.","state":{"paint":"final_beige","roof":"body","wheel":"wheel_photo","tyre":"tyre_265_70r17","lift":0,"tint":"factory","accessories":["side_step","rack_full"]}}
+  ],
   "motions": [
-    {"id": "front_door_l", "name": "Front left door", "members": ["front_door_l", "front_door_cladding_l", "front_door_frame_l", "door_handle_front_l", "door_mirror_l", "door_trim_front_l"], "pivot": [838, -712, 900], "axis": [0, 0, 1], "amount": -70, "duration": 900, "estimate": true},
-    {"id": "front_door_r", "name": "Front right door", "members": ["front_door_r", "front_door_cladding_r", "front_door_frame_r", "door_handle_front_r", "door_mirror_r", "door_trim_front_r"], "pivot": [-838, -712, 900], "axis": [0, 0, 1], "amount": 70, "duration": 900, "estimate": true},
-    {"id": "access_door_l", "name": "Rear left door", "members": ["access_door_l", "access_door_cladding_l", "access_door_frame_l", "access_door_glass_l", "door_trim_access_l"], "pivot": [838, 885, 900], "axis": [0, 0, 1], "amount": 90, "duration": 900, "requires": ["front_door_l"]},
-    {"id": "access_door_r", "name": "Rear right door", "members": ["access_door_r", "access_door_cladding_r", "access_door_frame_r", "access_door_glass_r", "door_trim_access_r"], "pivot": [-838, 885, 900], "axis": [0, 0, 1], "amount": -90, "duration": 900, "requires": ["front_door_r"]},
-    {"id": "window_l", "name": "Left window", "members": ["front_door_glass_l"], "parent": "front_door_l", "pivot": [-1518, 0, 677], "axis": [0, 1, 0], "amount": 8.7, "duration": 1600, "estimate": true},
-    {"id": "window_r", "name": "Right window", "members": ["front_door_glass_r"], "parent": "front_door_r", "pivot": [1518, 0, 677], "axis": [0, 1, 0], "amount": -8.7, "duration": 1600, "estimate": true},
-    {"id": "bonnet", "name": "Bonnet", "members": ["bonnet", "scoop_panel", "scoop_mesh", "washer_nozzles"], "pivot": [0, -1000, 1225], "axis": [1, 0, 0], "amount": -50, "duration": 1100, "estimate": true},
-    {"id": "rear_door", "name": "Rear door", "members": ["rear_door", "rear_door_cladding", "rear_door_handle", "rear_door_trim", "rear_wiper", "spoiler_rear", "stop_lamp_high", "spare_carrier", "spare_cover", "badge_rear", "badge_fj_cruiser"], "slots": [4], "pivot": [668, 2172, 1100], "axis": [0, 0, 1], "amount": -90, "duration": 1200, "estimate": true},
-    {"id": "rear_glass", "name": "Rear glass", "members": ["rear_glass"], "parent": "rear_door", "pivot": [0, 1862, 1702], "axis": [1, 0, 0], "amount": 62, "duration": 900, "estimate": true},
-    {"id": "steering", "name": "Steering", "signed": true, "members": ["steering_wheel"], "pivot": [-390, -330, 1130], "axis": [0, 0.891, 0.454], "amount": 540, "duration": 900, "with": ["steer_l", "steer_r"], "estimate": true},
-    {"id": "steer_l", "hidden": true, "signed": true, "members": ["front_knuckle_l"], "slots": [0], "pivot": [740, -1345, 315], "axis": [-0.274, -0.014, 0.962], "amount": 30, "duration": 900, "estimate": true},
-    {"id": "steer_r", "hidden": true, "signed": true, "members": ["front_knuckle_r"], "slots": [2], "pivot": [-740, -1345, 315], "axis": [0.274, -0.014, 0.962], "amount": 30, "duration": 900, "estimate": true}
+    {"id":"front_door_l","name":"Front left door","members":["front_door_l","front_door_cladding_l","front_door_frame_l","door_handle_front_l","door_mirror_l","door_trim_front_l"],"pivot":[838,-712,900],"axis":[0,0,1],"amount":-70,"duration":900,"estimate":true},
+    {"id":"front_door_r","name":"Front right door","members":["front_door_r","front_door_cladding_r","front_door_frame_r","door_handle_front_r","door_mirror_r","door_trim_front_r"],"pivot":[-838,-712,900],"axis":[0,0,1],"amount":70,"duration":900,"estimate":true},
+    {"id":"access_door_l","name":"Rear left door","members":["access_door_l","access_door_cladding_l","access_door_frame_l","access_door_glass_l","door_trim_access_l"],"pivot":[838,885,900],"axis":[0,0,1],"amount":90,"duration":900,"requires":["front_door_l"]},
+    {"id":"access_door_r","name":"Rear right door","members":["access_door_r","access_door_cladding_r","access_door_frame_r","access_door_glass_r","door_trim_access_r"],"pivot":[-838,885,900],"axis":[0,0,1],"amount":-90,"duration":900,"requires":["front_door_r"]},
+    {"id":"window_l","name":"Left window","members":["front_door_glass_l"],"parent":"front_door_l","pivot":[-1518,0,677],"axis":[0,1,0],"amount":8.7,"duration":1600,"estimate":true},
+    {"id":"window_r","name":"Right window","members":["front_door_glass_r"],"parent":"front_door_r","pivot":[1518,0,677],"axis":[0,1,0],"amount":-8.7,"duration":1600,"estimate":true},
+    {"id":"bonnet","name":"Bonnet","members":["bonnet","scoop_panel","scoop_mesh","washer_nozzles","bonnet_inner"],"pivot":[0,-1000,1225],"axis":[1,0,0],"amount":-50,"duration":1100,"estimate":true},
+    {"id":"rear_door","name":"Rear door","members":["rear_door","rear_door_cladding","rear_door_handle","rear_door_trim","rear_wiper","spoiler_rear","stop_lamp_high","spare_carrier","spare_cover","badge_rear","badge_fj_cruiser"],"slots":[4],"pivot":[668,2172,1100],"axis":[0,0,1],"amount":-90,"duration":1200,"estimate":true},
+    {"id":"rear_glass","name":"Rear glass","members":["rear_glass"],"parent":"rear_door","pivot":[0,1862,1702],"axis":[1,0,0],"amount":62,"duration":900,"estimate":true},
+    {"id":"steering","name":"Steering","signed":true,"members":["steering_wheel"],"pivot":[-390,-330,1130],"axis":[0,0.891,0.454],"amount":540,"duration":900,"with":["steer_l","steer_r"],"estimate":true},
+    {"id":"steer_l","hidden":true,"signed":true,"members":["front_knuckle_l"],"slots":[0],"pivot":[740,-1345,315],"axis":[-0.274,-0.014,0.962],"amount":30,"duration":900,"estimate":true},
+    {"id":"steer_r","hidden":true,"signed":true,"members":["front_knuckle_r"],"slots":[2],"pivot":[-740,-1345,315],"axis":[0.274,-0.014,0.962],"amount":30,"duration":900,"estimate":true}
   ]
 }

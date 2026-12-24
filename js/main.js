@@ -6,6 +6,8 @@ import { createStage, createMaterial } from './scene.js';
 import { createPicker } from './picking.js';
 import { createLabels } from './labels.js';
 import { createMotions } from './motions.js';
+import { createRide, tyreDiameter } from './ride.js';
+import { createCustomise } from './custom.js';
 import { createDirectory, createInfoPanel } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,7 +27,9 @@ const VIEWS = {
   underneath: [0, -1, 0],
 };
 // Loaded in this order; the first is shown before the others are fetched.
-const MODELS = [['exterior', 'Body and glass'], ['wheels', 'Wheels and tyres'], ['chassis', 'Chassis and suspension']];
+const MODELS = [['exterior', 'Body and glass'], ['wheels', 'Wheels and tyres'], ['chassis', 'Chassis and suspension'],
+  ['interior', 'Interior'], ['engine_lite', 'Engine'], ['engine_bay', 'Engine bay'],
+  ['accessories', 'Accessories']];
 // Hub faces in scene units (100 mm); the right side is turned to face outwards, the spare backwards.
 const HUBS = [[8.17, 4.01, 13.45, 0], [8.17, 4.01, -13.45, 0], [-8.17, 4.01, 13.45, Math.PI], [-8.17, 4.01, -13.45, Math.PI]];
 const SPARE = [0.49, 11.18, -23.0, Math.PI / 2];
@@ -142,7 +146,12 @@ async function run(stage, data, first) {
   const categories = [...(data.categories || [])];
   const parts = [];
   const byId = new Map();
+  const config = data.config || {};
   const paint = { paint: '#C9B78F', paint_roof: '#C9B78F' };
+  let metallic = false, tint = null;
+  const ride = createRide(config.ride);
+  let fittedAccessories = new Set(), replaced = new Set(), hideSpare = false;
+  const tintParts = new RegExp(config.tintParts || '(?!)');
   let fitted = { wheel: 'wheel_20_alloy', tyre: 'tyre_245_60r20' };
 
   // Give the meshes of one copy this part's own materials, and remember what bounds it.
@@ -158,6 +167,7 @@ async function run(stage, data, first) {
         material = createMaterial(source.name, source);
         if (paint[source.name]) material.userData.baseColor.set(paint[source.name]);
         part.byName.set(source.name, material);
+        dress(part, material);
       }
       mesh.material = mesh.userData.material = material;
       meshes.push(mesh);
@@ -165,6 +175,38 @@ async function run(stage, data, first) {
     const points = hull(meshes);
     part.meshes.push(...meshes);
     part.instances.push({ object, hull: points, box: new THREE.Box3().setFromPoints(points) });
+  }
+
+  // Paint finish and window tint for one material.
+  function dress(part, material) {
+    const { userData, name } = material;
+    if (paint[name]) userData.baseColor.set(paint[name]);
+    if (name === 'paint' || (name === 'paint_roof' && paint.paint_roof === paint.paint)) {
+      material.metalness = metallic ? 0.6 : 0.05;
+      material.roughness = metallic ? 0.36 : 0.42;
+    } else if (name === 'paint_roof') {
+      material.metalness = 0.05;
+      material.roughness = 0.42;
+    }
+    if (tintParts.test(part.data.id) && (name === 'glass' || name === 'glass_dark')) {
+      userData.factory ??= userData.base.opacity;
+      userData.base.opacity = tint?.[name] ?? userData.factory;
+    }
+  }
+
+  // Which parts the chosen accessories add or take away.
+  const accessoryParts = () => new Set((config.accessories || []).flatMap((a) => a.parts));
+  function fitParts() {
+    if (!custom) return;
+    const optional = accessoryParts();
+    for (const part of parts) {
+      const id = part.data.id;
+      if (/^(wheel|tyre)_/.test(id)) {
+        if (part.node.children[4]) part.node.children[4].visible = !hideSpare;
+      } else {
+        part.fitted = !replaced.has(id) && (fittedAccessories.has(id) || (!optional.has(id) && part.file !== 'accessories'));
+      }
+    }
   }
 
   function addModel(model, file, label) {
@@ -175,9 +217,9 @@ async function run(stage, data, first) {
       const d = { category: file, ...described.get(id), id };
       d.name ||= fallbackName(id);
       if (!categories.some((c) => c.id === d.category)) categories.push({ id: d.category, name: d.category === file ? label : fallbackName(d.category) });
-      const part = { data: d, node: new THREE.Group(), byName: new Map(), meshes: [], instances: [], shown: true, ghosted: false, fitted: file !== 'wheels', template: source };
+      const part = { data: d, file, node: new THREE.Group(), byName: new Map(), meshes: [], instances: [], shown: true, ghosted: false, fitted: file !== 'wheels' && file !== 'accessories', template: source };
       scene.add(part.node);
-      if (part.fitted) addInstance(part, source);
+      if (file !== 'wheels') addInstance(part, source);
       parts.push(part);
       byId.set(id, part);
     }
@@ -203,11 +245,12 @@ async function run(stage, data, first) {
       }
     }
     motions.apply();
+    fitParts();
     if (selected && !selected.fitted) select(null);
     return true;
   }
 
-  const motions = createMotions(data.config?.motions, byId, parts, reduced, () => { drawMotions(); labelsDirty = true; requestRender(); });
+  const motions = createMotions(data.config?.motions, byId, parts, reduced, () => { drawMotions(); labelsDirty = true; syncOpen(); requestRender(); }, ride);
   const picker = createPicker(renderer, scene, camera, parts);
   const hidden = new Set();
   const ghost = new Set();
@@ -228,19 +271,21 @@ async function run(stage, data, first) {
   const home = new THREE.Sphere(new THREE.Vector3(0, 9, 0), 27);
   function measure() {
     boundsBox.makeEmpty();
-    for (const part of parts) for (const i of part.instances) boundsBox.union(i.box);
+    for (const part of parts) if (part.fitted) for (const i of part.instances) boundsBox.union(i.box);
     if (!boundsBox.isEmpty()) boundsBox.getBoundingSphere(home);
   }
   // Screen space each side of the free viewing area is covered by interface.
   function insets() {
-    if (width <= 760) return { left: 0, right: 0, top: 70, bottom: 90 };
+    // On phones the customise panel is a bottom sheet, and the vehicle stays above it.
+    if (width <= 760) return { left: 0, right: 0, top: 70, bottom: customOpen() ? height - $('custom-panel').offsetTop : 90 };
     const dir = $('directory'), panel = $('info-panel');
     return {
       left: dir.classList.contains('is-collapsed') ? 0 : dir.offsetWidth + 24,
-      right: panel.classList.contains('is-open') ? panel.offsetWidth + 24 : 0,
+      right: Math.max(panel.classList.contains('is-open') ? panel.offsetWidth + 24 : 0, customOpen() ? $('custom-panel').offsetWidth + 24 : 0),
       top: 24, bottom: 84,
     };
   }
+  const customOpen = () => $('custom-panel').classList.contains('is-open');
   function freeTan(fill = 0.8) {
     const i = insets(), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / height;
     // Side panels are left out here: the lens zoom in tick() makes room for them.
@@ -294,10 +339,10 @@ async function run(stage, data, first) {
   }
   const controls = new TrackballOrbitControls(camera, canvas, requestRender, reduced);
   function labelArea() {
-    const dir = $('directory'), info = $('info-panel');
+    const dir = $('directory'), info = customOpen() ? $('custom-panel') : $('info-panel');
     return {
       left: dir.classList.contains('is-collapsed') ? 16 : dir.offsetLeft + dir.offsetWidth + 12,
-      right: info.classList.contains('is-open') ? info.offsetLeft - 12 : width - 16,
+      right: info.classList.contains('is-open') && width > 760 ? info.offsetLeft - 12 : width - 16,
       top: 80, bottom: height - 90,
     };
   }
@@ -307,7 +352,7 @@ async function run(stage, data, first) {
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
     const interval = now - last;
     last = now;
-    let busy = controls.update(now) || controls.moving;
+    let busy = !inside && (controls.update(now) || controls.moving);
     if (motions.update(now)) busy = labelsDirty = true;
 
     const inset = insets();
@@ -318,16 +363,24 @@ async function run(stage, data, first) {
     }
     // Narrow the lens when open panels leave less width than the model needs at full height.
     const room = (free) => Math.min(1, free / (Math.max(200, height - inset.top - inset.bottom) * shape * 1.02));
-    const zoom = room(width - inset.left - inset.right) / room(width);
+    const zoom = inside ? 1 : room(width - inset.left - inset.right) / room(width);
     if (zoom !== camera.zoom) {
       camera.zoom = reduced || Math.abs(zoom - camera.zoom) < 0.002 ? zoom : camera.zoom + (zoom - camera.zoom) * (1 - Math.exp(-dt * 12));
       busy = labelsDirty = true;
     }
     scene.background.offset.set(-offset.x / width, offset.y / height);
-    const distance = camera.position.distanceTo(controls.target);
-    const span = home.radius;
-    camera.near = Math.max(0.5, distance - span * 2.5);
-    camera.far = distance + span * 3;
+    if (inside) {
+      camera.position.fromArray(inside.seat.eye).y += ride.body;
+      camera.rotation.set(inside.pitch, inside.yaw, 0, 'YXZ');
+      camera.updateMatrixWorld();
+      camera.near = 0.3;
+      camera.far = 300;
+    } else {
+      const distance = camera.position.distanceTo(controls.target);
+      const span = home.radius;
+      camera.near = Math.max(0.5, distance - span * 2.5);
+      camera.far = distance + span * 3;
+    }
     camera.setViewOffset(width, height, -offset.x, -offset.y, width, height);
 
     // Drop resolution and AO while moving if frames are slow; refine once still.
@@ -370,7 +423,7 @@ async function run(stage, data, first) {
       const dim = selected && !isSelected && !part.ghosted ? 0.72 : 1;
       for (const material of part.byName.values()) {
         material.color.copy(material.userData.baseColor).multiplyScalar(dim);
-        material.emissive.setRGB(0.1, 0.42, 0.39).multiplyScalar(isSelected ? 0.045 : isHovered ? 0.05 : 0);
+        material.emissive.setRGB(0.1, 0.42, 0.39).multiplyScalar(isSelected ? 0.045 : isHovered ? 0.05 : 0).add(material.userData.glow);
         material.userData.rim.value = isSelected ? 0.22 : isHovered ? 0.3 : 0;
         const look = part.ghosted ? { transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.NormalBlending } : material.userData.base;
         if (material.opacity !== look.opacity || material.transparent !== look.transparent) {
@@ -448,8 +501,9 @@ async function run(stage, data, first) {
 
   // A part with several copies (wheels) is focused on the copy nearest the camera.
   function focusPose(part) {
-    const near = (i) => i.box.getCenter(new THREE.Vector3()).distanceTo(camera.position);
-    const sphere = part.instances.reduce((a, b) => (near(b) < near(a) ? b : a)).box.getBoundingSphere(new THREE.Sphere());
+    const now = (i) => (i.moved ? i.box.clone().applyMatrix4(i.moved) : i.box);
+    const near = (i) => now(i).getCenter(new THREE.Vector3()).distanceTo(camera.position);
+    const sphere = now(part.instances.reduce((a, b) => (near(b) < near(a) ? b : a))).getBoundingSphere(new THREE.Sphere());
     const distance = THREE.MathUtils.clamp(fitDistance(sphere.radius) * 1.2, home.radius * 0.3, controls.maxDistance);
     const direction = camera.position.clone().sub(controls.target).normalize();
     return { position: sphere.center.clone().addScaledVector(direction, distance), target: sphere.center };
@@ -467,10 +521,13 @@ async function run(stage, data, first) {
       ghost.delete(id);
       if (isolated && isolated !== part) isolated = null;
     }
+    if (part && customOpen()) setCustom(false);
     info.show(part);
+    syncOpen();
     refresh();
     if (part) {
       directory.reveal(part);
+      if (focus) leaveInside();
       const pose = focus ? focusPose(part) : { position: camera.position, target: controls.target };
       if (reveal) {
         autoGhost = fromPose(pose.position, pose.target, camera.up, () => occluders(part));
@@ -482,14 +539,70 @@ async function run(stage, data, first) {
     return true;
   }
 
+  const openMotion = () => {
+    const m = selected && motions.forPart(selected.data.id);
+    return m && !m.hidden && !m.signed ? m : null;
+  };
+  function syncOpen() { info?.openable(openMotion()); }
+
+  // ---- inside view: the camera stays at a seat and only turns; the wheel changes the field of view
+  let inside = null;
+  const OUTSIDE_FOV = camera.fov;
+  function enterInside(seat) {
+    if (!inside) controls.moveTo(camera.position.clone(), controls.target.clone(), camera.up.clone(), 0); // stop any glide
+    inside = { seat, yaw: Math.PI, pitch: -0.08 };
+    controls.enabled = false;
+    camera.fov = width < height ? 85 : 62;
+    camera.updateProjectionMatrix();
+    touched = true;
+    $('view-select').value = `inside-${seat.id}`;
+    canvas.setAttribute('aria-label', 'View from inside. Arrow keys look around, plus and minus change how wide the view is, R goes back outside.');
+    requestRender();
+  }
+  function leaveInside() {
+    if (!inside) return;
+    inside = null;
+    controls.enabled = true;
+    camera.fov = OUTSIDE_FOV;
+    camera.position.copy(outsidePose.position);
+    camera.quaternion.copy(outsidePose.quaternion);
+    camera.up.copy(outsidePose.up);
+    camera.updateProjectionMatrix();
+    canvas.setAttribute('aria-label', 'Vehicle model. Arrow keys rotate, plus and minus zoom, R resets.');
+    requestRender();
+  }
+  const outsidePose = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), up: new THREE.Vector3() };
+  function look(dx, dy) {
+    inside.yaw += dx;
+    inside.pitch = THREE.MathUtils.clamp(inside.pitch + dy, -1.45, 1.45);
+    requestRender();
+  }
+  function widen(factor) {
+    camera.fov = THREE.MathUtils.clamp(camera.fov * factor, 30, 95);
+    camera.updateProjectionMatrix();
+    requestRender();
+  }
+
   function focusOn(part) {
+    leaveInside();
     const pose = focusPose(part);
     controls.moveTo(pose.position, pose.target, camera.up, 650);
   }
 
   function view(name, duration = 700) {
+    const seat = config.seats?.find((s) => `inside-${s.id}` === name);
+    if (seat) {
+      if (!inside) {
+        outsidePose.position.copy(camera.position);
+        outsidePose.quaternion.copy(camera.quaternion);
+        outsidePose.up.copy(camera.up);
+      }
+      enterInside(seat);
+      return true;
+    }
     const preset = VIEWS[name];
     if (!preset) return false;
+    leaveInside();
     // Seen from above or below, the length runs across a wide screen and up a tall one.
     const up = Math.abs(preset[1]) === 1 ? (width > height ? [1, 0, 0] : [0, 0, 1]) : [0, 1, 0];
     frameModel(new THREE.Vector3(...preset).normalize(), new THREE.Vector3(...up), duration);
@@ -523,6 +636,53 @@ async function run(stage, data, first) {
     requestRender();
   }
 
+  // Redraw the vehicle for one build.
+  function applyState(state) {
+    const entry = config.paints.find((p) => p.id === state.paint);
+    const body = entry?.hex || state.paint;
+    const roof = state.roof === 'body' ? body : state.roof === 'white' ? config.roofWhite : state.roof;
+    Object.assign(paint, { paint: body, paint_roof: roof, trim_beige: body });
+    metallic = !!entry?.metallic;
+    tint = config.tints.find((t) => t.id === state.tint)?.opacity;
+    for (const part of parts) for (const material of part.byName.values()) dress(part, material);
+    const size = config.tyres.find((t) => t.id === state.tyre).size;
+    ride.set(state.lift, (tyreDiameter(size) - config.numbers.factoryTyre) / 2);
+    const chosen = config.accessories.filter((a) => state.accessories.includes(a.id));
+    fittedAccessories = new Set(chosen.flatMap((a) => a.parts));
+    replaced = new Set(chosen.flatMap((a) => a.replaces || []));
+    hideSpare = chosen.some((a) => a.hideSpare);
+    const wheels = `${state.wheel} ${state.tyre}`;
+    const listed = parts.map((p) => p.fitted).join();
+    if (wheels !== `${fitted.wheel} ${fitted.tyre}` && byId.has(state.wheel) && byId.has(state.tyre)) setWheels(state.wheel, state.tyre);
+    fitParts();
+    motions.apply();
+    if (selected && !selected.fitted) select(null);
+    measure();
+    if (listed !== parts.map((p) => p.fitted).join()) directory = createDirectory(categories, parts, actions);
+    refresh();
+  }
+  function setCustom(open) {
+    const panel = $('custom-panel');
+    if (open && selected) select(null);
+    if (open) info.show(null);
+    panel.classList.toggle('is-open', open);
+    panel.setAttribute('aria-hidden', String(!open));
+    panel.inert = !open;
+    $('custom-toggle').setAttribute('aria-expanded', String(open));
+    if (open) custom.render();
+    labelsDirty = true;
+    requestRender();
+  }
+  let custom = null;
+  function startCustomise() {
+    custom = createCustomise(config, {
+      box: $('custom-body'), apply: applyState, has: (id) => byId.has(id),
+      say: (text) => { $('status').textContent = text; },
+    });
+    $('custom-toggle').hidden = false;
+    applyState(custom.state);
+  }
+
   const reset = () => { select(null); showAll(); view('three-quarter'); };
 
   const actions = {
@@ -543,6 +703,7 @@ async function run(stage, data, first) {
 
   // ---- interface events
   $('wordmark').addEventListener('click', () => {
+    setCustom(false);
     select(null);
     info.showVehicle(data.vehicle || {});
     requestRender();
@@ -565,6 +726,10 @@ async function run(stage, data, first) {
     refresh();
   });
   $('show-all').addEventListener('click', showAll);
+  $('custom-toggle').addEventListener('click', () => setCustom(!customOpen()));
+  $('custom-close').addEventListener('click', () => { setCustom(false); $('custom-toggle').focus(); });
+  $('action-open').addEventListener('click', () => { const m = openMotion(); if (m) motions.set(m.id, m.goal ? 0 : 1); });
+  for (const seat of config.seats || []) $('view-select').add(new Option(seat.name, `inside-${seat.id}`));
   $('directory-close').addEventListener('click', () => { setDirectory(false); $('directory-toggle').focus(); });
   $('directory-toggle').addEventListener('click', () => setDirectory($('directory').classList.contains('is-collapsed')));
   $('view-select').addEventListener('change', (e) => view(e.target.value));
@@ -573,7 +738,31 @@ async function run(stage, data, first) {
   $('help-button').addEventListener('click', () => $('help-dialog').showModal());
   $('help-close').addEventListener('click', () => $('help-dialog').close());
   controls.addEventListener('start', () => { touched = true; setHover(null, null); });
-  canvas.addEventListener('wheel', () => { touched = true; }, { passive: true });
+  canvas.addEventListener('wheel', (e) => {
+    touched = true;
+    if (!inside) return;
+    e.preventDefault();
+    widen(Math.exp(THREE.MathUtils.clamp(e.deltaY, -240, 240) * 0.001));
+  }, { passive: false });
+  // Inside: dragging turns the view, two fingers change its width.
+  const fingers = new Map();
+  let spread = 0;
+  canvas.addEventListener('pointerdown', (e) => { if (inside) { try { canvas.setPointerCapture(e.pointerId); } catch {} fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); spread = 0; } });
+  canvas.addEventListener('pointermove', (e) => {
+    const was = fingers.get(e.pointerId);
+    if (!inside || !was) return;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size > 1) {
+      const [a, b] = fingers.values();
+      const next = Math.hypot(a.x - b.x, a.y - b.y);
+      if (spread && next) widen(spread / next);
+      spread = next;
+    } else {
+      const k = THREE.MathUtils.degToRad(camera.fov) / height;
+      look((e.clientX - was.x) * k, (e.clientY - was.y) * k);
+    }
+  });
+  for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, (e) => fingers.delete(e.pointerId));
 
   // ---- pointer: hover, click (not drag), double-click
   const local = (e) => {
@@ -604,6 +793,12 @@ async function run(stage, data, first) {
     if (e.ctrlKey || e.metaKey || e.altKey || $('help-dialog').open) return;
     if (e.key === 'Escape') return void select(null);
     if (e.target.closest?.('input, select, textarea')) return;
+    if (inside) {
+      const looks = { ArrowLeft: () => look(0.1, 0), ArrowRight: () => look(-0.1, 0), ArrowUp: () => look(0, 0.1), ArrowDown: () => look(0, -0.1),
+        '+': () => widen(0.9), '=': () => widen(0.9), '-': () => widen(1.1), r: reset, R: reset };
+      if (looks[e.key]) { e.preventDefault(); looks[e.key](); }
+      return;
+    }
     const step = 0.13;
     const keys = {
       ArrowLeft: () => controls.rotateBy(-step, 0), ArrowRight: () => controls.rotateBy(step, 0),
@@ -660,6 +855,7 @@ async function run(stage, data, first) {
 
   // A model has arrived: list it, and reframe if the user has not moved the camera.
   function arrived() {
+    fitParts();
     motions.apply();
     drawMotions();
     measure();
@@ -676,6 +872,8 @@ async function run(stage, data, first) {
     open: (id, amount = 1) => (id === 'all' ? motions.all(amount) : motions.set(id, amount)),
     view,
     select: (id) => select(id, { focus: true, reveal: true }),
+    // Put the camera anywhere (viewer units), for screenshots.
+    pose(position, target) { touched = true; controls.moveTo(new THREE.Vector3(...position), new THREE.Vector3(...target), new THREE.Vector3(0, 1, 0), 0); },
     // x, y in CSS pixels from the canvas corner; returns a component id or null.
     pick: (x, y) => pickAt({ x, y })?.data.id ?? null,
     setPaint(hex, roofHex = hex) {
@@ -688,9 +886,17 @@ async function run(stage, data, first) {
       arrived();
       return true;
     },
+    setBuild: (patch) => { custom.change(patch); return custom.state; },
+    saveBuild: (name) => custom.save(name),
+    importBuilds: (text) => custom.importText(text),
+    customise: setCustom,
+    ride: () => ({ body: ride.body * 100, joints: ride.joints() }),
+    // Height of each copy's moved origin, mm.
+    lifted: (id) => byId.get(id).instances.map((i) => new THREE.Vector3().applyMatrix4(i.moved).y * 100),
     parts: () => parts.map((p) => ({ id: p.data.id, name: p.data.name, fitted: p.fitted, shown: p.shown, at: p.node.children.map((c) => c.position.toArray()) })),
   });
 
+  Object.defineProperty(api, 'build', { get: () => custom?.state });
   // Of the last frame drawn, including the few full-screen passes.
   Object.defineProperty(api, 'stats', { get: () => ({ triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, fitted }) });
 
@@ -711,6 +917,8 @@ async function run(stage, data, first) {
     if (file === 'wheels') setWheels(fitted.wheel, fitted.tyre);
     arrived();
   }
+  // After every model, so only accessories that exist are offered.
+  if (config.presets) startCustomise();
   if (!parts.length) $('status').textContent = 'No model files were found.';
   await painted();
   resolveReady();

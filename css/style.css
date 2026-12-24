@@ -15,7 +15,8 @@
 }
 
 * { box-sizing: border-box; }
-html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+/* clip, not hidden: nothing may scroll the page sideways or down to show an off-screen panel */
+html, body, #app { width: 100%; height: 100%; margin: 0; overflow: clip; }
 body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5; }
 button, input, select { font: inherit; }
 button, select { color: inherit; }
@@ -197,6 +198,28 @@ button { border: 0; }
 .shortcut-list dt { color: var(--muted); }
 .shortcut-list dd { margin: 0; }
 
+#action-open { grid-column: 1 / -1; }
+.custom-panel fieldset { border: 0; margin: 0; padding: 18px 0 0; min-width: 0; }
+.custom-panel legend { padding: 0; float: left; width: 100%; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.custom-panel legend + * { clear: both; }
+.option { display: flex; align-items: center; gap: 9px; min-height: 32px; font-size: 12px; cursor: pointer; }
+.option input { accent-color: var(--accent); margin: 0; flex: 0 0 auto; }
+.option input:disabled { cursor: default; }
+.option small { display: block; color: var(--muted); font-size: 11px; }
+.option select, .option input[type="text"] { flex: 1; min-width: 0; min-height: 32px; padding: 0 8px; color: var(--text); background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 2px; }
+.option input[type="color"] { width: 44px; height: 32px; padding: 0; background: transparent; border: 1px solid var(--line-strong); }
+.swatch { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line-strong); }
+.option-note { margin: 4px 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+#custom-message { color: var(--accent); }
+.numbers { margin: 0; font-size: 12px; }
+.numbers div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--line); }
+.numbers dt { color: var(--muted); }
+.numbers dd { margin: 0; }
+.builds { list-style: none; margin: 8px 0; padding: 0; }
+.builds li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); }
+.builds span { flex: 1 1 100%; font-size: 12px; overflow-wrap: anywhere; }
+.button-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
 @media (max-width: 1050px) {
   .directory { width: 260px; left: 16px; }
   .wordmark { left: 22px; }
@@ -216,6 +239,12 @@ button { border: 0; }
   .bar-divider { display: none; }
   .select-control select { min-width: 120px; }
   .component-label { max-width: 140px; }
+  .custom-panel { top: auto; left: 10px; right: 10px; width: auto; height: 42%; bottom: 80px; transform: translateY(24px); }
+  .custom-panel.is-open { transform: none; }
+  .custom-panel .panel-heading { padding: 4px 8px 4px 18px; }
+  .control-dock :is(button, select), #action-open, .info-actions button, #open-list label, .custom-panel :is(.option, .action-button, select, input[type="text"], input[type="color"], .icon-button) { min-height: 44px; }
+  .custom-panel .icon-button { min-width: 44px; }
+  .custom-panel .option input:is([type="radio"], [type="checkbox"]) { width: 22px; height: 22px; }
 }
 @media (max-height: 650px) {
   .directory { top: 84px; max-height: calc(100% - 162px); }

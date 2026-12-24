@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 const vec = ([x, y, z], scale = 1) => new THREE.Vector3(x, z, -y).multiplyScalar(scale);
 
-export function createMotions(list = [], byId, parts, reduced, changed) {
+export function createMotions(list = [], byId, parts, reduced, changed, ride) {
   const motions = new Map(list.map((m) => [m.id, { ...m, value: 0, goal: 0, at: vec(m.pivot, 0.01), dir: vec(m.axis).normalize() }]));
   const memberOf = new Map();
   const slotOf = new Map();
@@ -22,18 +22,17 @@ export function createMotions(list = [], byId, parts, reduced, changed) {
     return m.parent ? matrix(motions.get(m.parent)).multiply(own) : own;
   }
 
-  // Place every moving part. Wheels move by hub (slot), other parts as a whole.
+  // Place every part: its opening or steering movement, then the suspension height. Wheels move by hub (slot).
   function apply() {
     for (const part of parts) {
       const whole = memberOf.get(part.data.id);
       const wheel = /^(wheel|tyre)_/.test(part.data.id);
-      if (!whole && !wheel) continue;
       part.instances.forEach((instance, i) => {
         const m = wheel ? slotOf.get(i) : whole;
-        if (!m) return;
         const object = instance.object;
         if (!instance.base) { object.updateMatrix(); instance.base = object.matrix.clone(); object.matrixAutoUpdate = false; }
-        instance.moved = matrix(m);
+        instance.moved = ride.matrix(part.data.id, i, (id) => (motions.has(id) ? matrix(motions.get(id)) : new THREE.Matrix4()));
+        if (m) instance.moved.multiply(matrix(m));
         object.matrix.multiplyMatrices(instance.moved, instance.base);
         object.updateMatrixWorld(true);
       });

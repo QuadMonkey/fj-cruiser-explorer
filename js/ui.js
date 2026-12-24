@@ -149,6 +149,11 @@ export function createInfoPanel(categories, byId, actions) {
       }));
       specs(d.specs);
     },
+    openable(motion) {
+      const button = $('action-open');
+      button.hidden = !motion;
+      if (motion) button.textContent = `${motion.goal ? 'Close' : 'Open'} ${motion.name.toLowerCase()}`;
+    },
     pressed(isolate, hidden, ghost) {
       $('action-isolate').setAttribute('aria-pressed', String(isolate));
       $('action-hide').setAttribute('aria-pressed', String(hidden));

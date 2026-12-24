@@ -60,6 +60,7 @@
         <div id="info-confidence" class="confidence"></div>
         <p id="info-accuracy" class="accuracy"></p>
         <div class="info-actions" aria-label="Component actions">
+          <button id="action-open" class="action-button" hidden>Open</button>
           <button id="action-focus" class="action-button">Focus</button>
           <button id="action-isolate" class="action-button" aria-pressed="false">Isolate</button>
           <button id="action-hide" class="action-button" aria-pressed="false">Hide</button>
@@ -88,6 +89,14 @@
       </div>
     </aside>
 
+    <aside id="custom-panel" class="info-panel custom-panel panel" aria-labelledby="custom-title" aria-hidden="true" inert>
+      <div class="panel-heading">
+        <h2 id="custom-title">Customise</h2>
+        <button id="custom-close" class="icon-button" aria-label="Close customise" title="Close">×</button>
+      </div>
+      <div id="custom-body" class="info-scroll"></div>
+    </aside>
+
     <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
     <div class="control-dock" aria-label="Viewport controls">
@@ -107,6 +116,7 @@
         </label>
         <span class="bar-divider" aria-hidden="true"></span>
         <button class="bar-button" popovertarget="open-menu">Open</button>
+        <button id="custom-toggle" class="bar-button" aria-expanded="false" aria-controls="custom-panel" hidden>Customise</button>
         <button id="labels-toggle" class="bar-button" aria-pressed="false">Labels</button>
         <button id="reset-view" class="bar-button" aria-label="Reset camera view" title="Reset view (R)">Reset</button>
       </div>
@@ -154,6 +164,7 @@
         <div><dt>See-through parts</dt><dd>Clickable where nothing solid is in front</dd></div>
         <div><dt>Vehicle specifications</dt><dd>Click the FJ Cruiser name</dd></div>
         <div><dt>Rotate / zoom</dt><dd>Arrow keys / + and −</dd></div>
+        <div><dt>Inside view</dt><dd>Choose a seat in the view list. Drag to look, wheel or pinch to widen</dd></div>
         <div><dt>Reset view</dt><dd>R</dd></div>
         <div><dt>Clear selection</dt><dd>Escape or empty click</dd></div>
       </dl>

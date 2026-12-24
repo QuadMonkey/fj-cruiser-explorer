@@ -51,14 +51,32 @@ const MATERIALS = {
   black_paint: [0x101113, 0.2, 0.34, 0, coat(0.16)],
   black_plastic: [0x141516, 0, 0.45, 0.6],
   rubber: [0x262626, 0, 0.82, 0.5],
+  // interior
+  fabric_beige: [0xb3a07a, 0, 0.95, 1.4, { weave: true, sheen: 0.4, sheenRoughness: 0.8, sheenColor: 0xd8c9a6, specularIntensity: 0.3 }],
+  vinyl_black: [0x232325, 0, 0.55, 0.7],
+  plastic_dark: [0x353638, 0, 0.62, 0.9],
+  plastic_grey: [0x6e6f71, 0, 0.55, 0.9],
+  trim_beige: [0xc9b78f, 0.05, 0.42, 0, coat(0.1)],
+  carpet: [0x2a2a2c, 0, 1, 1.5, { specularIntensity: 0.15 }],
+  headliner: [0xb9b6ac, 0, 0.98, 1, { specularIntensity: 0.15 }],
+  leather_black: [0x222224, 0, 0.46, 1.2],
+  gauge_face: [0x0b0b0c, 0, 0.5, 0],
+  gauge_text: [0xe6e6e0, 0, 0.5, 0, { glow: 0.22 }],
+  gauge_needle: [0xd9481a, 0, 0.4, 0, { glow: 0.3 }],
+  screen: [0x06090c, 0, 0.12, 0, { glow: 0.02, glowColor: 0x4a8fc0, ...coat(0.05) }],
+  metal_satin: [0xb9babc, 1, 0.34, 0],
+  belt_webbing: [0x202022, 0, 0.75, 1.3],
 };
 
 // Names not in the table (interior, later stages) keep the colour the model file gave them.
 export function createMaterial(name, source) {
   const [color, metalness, roughness, grain, extra] = MATERIALS[name]
     || [source?.color ?? 0x8a8d90, source?.metalness ?? 0.3, source?.roughness ?? 0.5, 0];
-  const material = new THREE.MeshPhysicalMaterial({ color, metalness, roughness, side: THREE.DoubleSide, ...extra });
+  const { weave, glow, glowColor, ...physical } = extra || {};
+  const material = new THREE.MeshPhysicalMaterial({ color, metalness, roughness, side: THREE.DoubleSide, ...physical });
   material.name = name;
+  material.userData.glow = new THREE.Color(glow ? glowColor ?? color : 0).multiplyScalar(glow || 0);
+  material.emissive.copy(material.userData.glow);
   material.userData.baseColor = material.color.clone();
   const { transparent, opacity, depthWrite, blending } = material;
   material.userData.base = { transparent, opacity, depthWrite, blending };
@@ -82,7 +100,7 @@ float vnoise(vec3 p) {
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
   float fade = 1.0 - smoothstep(0.6, 1.6, length(fwidth(vObjPos)) * 60.0);
-  float h = fade > 0.0 ? (vnoise(vObjPos * 60.0) - 0.5) * fade : 0.0;
+  float h = fade > 0.0 ? (vnoise(vObjPos * 60.0) - 0.5${weave ? ' + 0.3 * sin(vObjPos.x * 210.0) * sin((vObjPos.y + vObjPos.z) * 210.0)' : ''}) * fade : 0.0;
   vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
   vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
   float det = dot(sx, r1);
@@ -93,7 +111,7 @@ float vnoise(vec3 p) {
     shader.fragmentShader = head + shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += vec3(0.17, 0.62, 0.57) * uRim * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0);`);
   };
-  material.customProgramCacheKey = () => (grain ? 'grain' : 'plain');
+  material.customProgramCacheKey = () => (weave ? 'weave' : grain ? 'grain' : 'plain');
   return material;
 }
 
