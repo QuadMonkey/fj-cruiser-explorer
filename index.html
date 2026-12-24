@@ -59,6 +59,7 @@
         <h2 id="info-name"></h2>
         <div id="info-confidence" class="confidence"></div>
         <p id="info-accuracy" class="accuracy"></p>
+        <a id="info-engine" class="action-button engine-link" href="https://quadmonkey.github.io/1gr-fe-explorer/" target="_blank" rel="noopener" hidden>Open the full engine explorer (new tab)</a>
         <div class="info-actions" aria-label="Component actions">
           <button id="action-open" class="action-button" hidden>Open</button>
           <button id="action-focus" class="action-button">Focus</button>
@@ -117,10 +118,28 @@
         <span class="bar-divider" aria-hidden="true"></span>
         <button class="bar-button" popovertarget="open-menu">Open</button>
         <button id="custom-toggle" class="bar-button" aria-expanded="false" aria-controls="custom-panel" hidden>Customise</button>
+        <button id="compare-toggle" class="bar-button" hidden>Compare</button>
         <button id="labels-toggle" class="bar-button" aria-pressed="false">Labels</button>
+        <label id="explode-control" class="explode-control" hidden>Explode<input id="explode-range" type="range" min="0" max="100" step="1" value="0"></label>
         <button id="reset-view" class="bar-button" aria-label="Reset camera view" title="Reset view (R)">Reset</button>
       </div>
     </div>
+
+    <select id="compare-a" class="compare-pick" aria-label="First build" hidden></select>
+    <select id="compare-b" class="compare-pick" aria-label="Second build" hidden></select>
+    <section id="compare-panel" class="compare-panel" aria-labelledby="compare-title" hidden>
+      <div class="panel-heading">
+        <h2 id="compare-title">Compare builds</h2>
+        <div class="button-row">
+          <button id="compare-reset" class="action-button">Reset view</button>
+          <button id="compare-close" class="action-button">Close compare</button>
+        </div>
+      </div>
+      <div class="info-scroll" tabindex="0">
+        <p id="compare-same" class="option-note">The two builds are set up the same.</p>
+        <table id="compare-table" class="specs-table compare-table"></table>
+      </div>
+    </section>
 
     <div id="open-menu" class="open-menu" popover aria-label="Doors, bonnet, windows and steering">
       <div id="open-list"></div>

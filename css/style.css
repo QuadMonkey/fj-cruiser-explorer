@@ -220,6 +220,20 @@ button { border: 0; }
 .builds span { flex: 1 1 100%; font-size: 12px; overflow-wrap: anywhere; }
 .button-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
+.engine-link { display: block; margin-bottom: 8px; padding-top: 10px; text-align: center; text-decoration: none; color: var(--accent); }
+.explode-control { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 8px; color: #cbd2d5; font-size: 11px; cursor: pointer; }
+.explode-control input { width: 96px; margin: 0; accent-color: var(--accent); }
+
+.compare-panel { position: absolute; z-index: 9; left: 0; right: 0; bottom: 0; height: min(290px, 40%); display: flex; flex-direction: column; background: var(--panel-solid); border-top: 1px solid var(--line-strong); }
+.compare-panel .panel-heading { padding: 8px 18px; flex-wrap: wrap; gap: 8px; }
+.compare-panel .button-row { margin: 0; }
+.compare-panel .info-scroll { padding: 0 18px 14px; }
+.compare-table { max-width: 900px; margin: 0 auto; table-layout: fixed; }
+.compare-table :is(th, td) { padding: 4px 8px 4px 0; text-align: left; width: 37%; overflow-wrap: anywhere; }
+.compare-table th[scope="row"], .compare-table td:first-child { width: 26%; }
+.compare-pick { position: absolute; z-index: 9; max-width: min(320px, 46vw); min-height: 36px; padding: 0 8px; background: var(--panel-solid); border: 1px solid var(--line-strong); border-radius: 3px; font-size: 12px; }
+#app.is-comparing :is(header, .control-dock, .help-button, .directory-toggle, .directory, #labels, #leaders, .tooltip) { display: none; }
+
 @media (max-width: 1050px) {
   .directory { width: 260px; left: 16px; }
   .wordmark { left: 22px; }
@@ -233,24 +247,32 @@ button { border: 0; }
   .help-button { top: 18px; right: 16px; }
   .directory { top: 90px; left: 12px; max-height: calc(100% - 222px); width: min(300px, calc(100vw - 24px)); }
   .directory-toggle { top: 92px; left: 14px; }
-  .info-panel { top: 76px; right: 12px; bottom: 132px; }
   .control-dock { bottom: max(12px, env(safe-area-inset-bottom)); max-width: calc(100vw - 20px); width: calc(100vw - 20px); }
   .control-bar { flex-wrap: wrap; justify-content: center; min-height: 48px; padding: 5px; white-space: normal; }
   .bar-divider { display: none; }
   .select-control select { min-width: 120px; }
   .component-label { max-width: 140px; }
-  .custom-panel { top: auto; left: 10px; right: 10px; width: auto; height: 42%; bottom: 80px; transform: translateY(24px); }
-  .custom-panel.is-open { transform: none; }
-  .custom-panel .panel-heading { padding: 4px 8px 4px 18px; }
-  .control-dock :is(button, select), #action-open, .info-actions button, #open-list label, .custom-panel :is(.option, .action-button, select, input[type="text"], input[type="color"], .icon-button) { min-height: 44px; }
-  .custom-panel .icon-button { min-width: 44px; }
+  /* bottom sheets: the vehicle stays in the space above */
+  .info-panel { top: auto; left: 10px; right: 10px; width: auto; height: 40%; bottom: var(--dock, 110px); transform: translateY(24px); }
+  .info-panel.is-open { transform: none; }
+  .info-panel .panel-heading { padding: 4px 8px 4px 18px; }
+  .explode-control { min-height: 44px; }
+  .explode-control input { min-height: 44px; }
+  .compare-panel { height: 34%; }
+  .compare-pick { max-width: 70vw; min-height: 44px; }
+  .compare-panel .action-button { min-height: 44px; }
+  .control-dock :is(button, select), #action-open, .info-actions button, #open-list label, .custom-panel :is(.option, .action-button, select, input[type="text"], input[type="color"]), .info-panel .icon-button { min-height: 44px; }
+  .info-panel .icon-button { min-width: 44px; }
   .custom-panel .option input:is([type="radio"], [type="checkbox"]) { width: 22px; height: 22px; }
 }
 @media (max-height: 650px) {
   .directory { top: 84px; max-height: calc(100% - 162px); }
-  .info-panel { top: 70px; bottom: 78px; }
+  .info-panel:not(.custom-panel) { top: 70px; }
   .control-dock { bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* The pale roof lining would hide the white title. */
+#app.is-inside .wordmark { padding: 10px 14px; margin: -10px -14px; background: rgb(24 29 32 / .82); }

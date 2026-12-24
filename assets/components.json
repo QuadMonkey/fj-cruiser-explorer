@@ -1,0 +1,4612 @@
+{
+ "vehicle": {
+  "name": "Toyota FJ Cruiser Final Edition",
+  "specs": [
+   [
+    "Model",
+    "CBA-GSJ15W, Japan, right-hand drive"
+   ],
+   [
+    "Length x width x height",
+    "4,635 x 1,905 x 1,840 mm"
+   ],
+   [
+    "Wheelbase",
+    "2,690 mm"
+   ],
+   [
+    "Weight",
+    "1,950 kg"
+   ],
+   [
+    "Seats",
+    "5"
+   ],
+   [
+    "Engine",
+    "1GR-FE 4.0 litre V6 petrol"
+   ],
+   [
+    "Power",
+    "276 PS at 5,600 rpm"
+   ],
+   [
+    "Torque",
+    "380 Nm at 4,400 rpm"
+   ],
+   [
+    "Drive",
+    "5-speed automatic, part-time 4WD with low range"
+   ],
+   [
+    "Fuel tank",
+    "72 L"
+   ],
+   [
+    "Wheels and tyres",
+    "20 x 7J, 245/60R20"
+   ]
+  ]
+ },
+ "categories": [
+  {
+   "id": "body",
+   "name": "Body panels"
+  },
+  {
+   "id": "doors",
+   "name": "Doors and openings"
+  },
+  {
+   "id": "glass",
+   "name": "Glass and wipers"
+  },
+  {
+   "id": "lights",
+   "name": "Lights"
+  },
+  {
+   "id": "trim",
+   "name": "Bumpers, trim and mirrors"
+  },
+  {
+   "id": "wheels",
+   "name": "Wheels and tyres"
+  },
+  {
+   "id": "accessories",
+   "name": "Accessories"
+  },
+  {
+   "id": "cabin",
+   "name": "Seats and cabin"
+  },
+  {
+   "id": "controls",
+   "name": "Dashboard and controls"
+  },
+  {
+   "id": "engine",
+   "name": "Engine"
+  },
+  {
+   "id": "bay",
+   "name": "Engine bay"
+  },
+  {
+   "id": "drivetrain",
+   "name": "Drivetrain"
+  },
+  {
+   "id": "suspension",
+   "name": "Suspension, steering and brakes"
+  },
+  {
+   "id": "frame",
+   "name": "Frame, fuel, exhaust and guards"
+  }
+ ],
+ "components": [
+  {
+   "id": "bonnet",
+   "name": "Bonnet",
+   "category": "body",
+   "explode": [
+    0,
+    42,
+    9
+   ],
+   "confidence": "approximate",
+   "purpose": "Covers the engine and keeps out rain and road dirt.",
+   "how": "Pull the release lever inside, free the safety catch, then lift. Gas struts hold it up.",
+   "location": "Over the engine at the front.",
+   "interacts": [
+    "bonnet_inner",
+    "bonnet_struts",
+    "scoop_panel",
+    "front_wing_l",
+    "front_wing_r"
+   ],
+   "accuracy": "The release catch and gas struts come from parts and manual listings; the rear hinge and our panel shape are estimates."
+  },
+  {
+   "id": "roof",
+   "name": "Roof panel",
+   "category": "body",
+   "explode": [
+    0,
+    38,
+    0
+   ],
+   "confidence": "verified",
+   "purpose": "Forms the top of the body over the cabin.",
+   "how": "A fixed steel panel, painted beige like the rest of this edition rather than white.",
+   "location": "Above the seats, from the windscreen to the rear door.",
+   "interacts": [
+    "headliner",
+    "windscreen",
+    "spoiler_rear",
+    "quarter_panel_l",
+    "quarter_panel_r"
+   ],
+   "accuracy": "The beige colour is confirmed by Toyota and its photos; the curve of our panel is estimated."
+  },
+  {
+   "id": "front_wing_l",
+   "name": "Front wing, left (passenger side)",
+   "category": "body",
+   "explode": [
+    20,
+    3,
+    4
+   ],
+   "confidence": "approximate",
+   "purpose": "Covers the front wheel area and forms the side of the engine bay.",
+   "how": "A fixed outer panel that carries the wheel-arch trim.",
+   "location": "On the left side, between the front door and the nose.",
+   "interacts": [
+    "flare_front_l",
+    "arch_liner_front_l",
+    "inner_wings",
+    "bonnet"
+   ],
+   "accuracy": "The shape and panel joins were judged from photos."
+  },
+  {
+   "id": "front_wing_r",
+   "name": "Front wing, right (driver's side)",
+   "category": "body",
+   "explode": [
+    -20,
+    3,
+    4
+   ],
+   "confidence": "approximate",
+   "purpose": "Covers the front wheel area and forms the side of the engine bay.",
+   "how": "A fixed outer panel that carries the wheel-arch trim.",
+   "location": "On the right side, between the front door and the nose.",
+   "interacts": [
+    "flare_front_r",
+    "arch_liner_front_r",
+    "inner_wings",
+    "bonnet"
+   ],
+   "accuracy": "The shape and panel joins were judged from photos."
+  },
+  {
+   "id": "a_pillar_l",
+   "name": "Windscreen pillar, left (passenger side)",
+   "category": "body",
+   "explode": [
+    13,
+    22,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Holds up the front of the roof beside the windscreen.",
+   "how": "A fixed upright that the windscreen and front door close against.",
+   "location": "At the left edge of the windscreen.",
+   "interacts": [
+    "windscreen",
+    "roof",
+    "front_door_l"
+   ],
+   "accuracy": "The shape was judged from photos and the inner structure is not modelled to any source."
+  },
+  {
+   "id": "a_pillar_r",
+   "name": "Windscreen pillar, right (driver's side)",
+   "category": "body",
+   "explode": [
+    -13,
+    22,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Holds up the front of the roof beside the windscreen.",
+   "how": "A fixed upright that the windscreen and front door close against.",
+   "location": "At the right edge of the windscreen.",
+   "interacts": [
+    "windscreen",
+    "roof",
+    "front_door_r"
+   ],
+   "accuracy": "The shape was judged from photos and the inner structure is not modelled to any source."
+  },
+  {
+   "id": "quarter_panel_l",
+   "name": "Rear quarter panel, left (passenger side)",
+   "category": "body",
+   "explode": [
+    16,
+    2,
+    -5
+   ],
+   "confidence": "approximate",
+   "purpose": "Forms the rear side of the body behind the access door.",
+   "how": "A fixed panel that surrounds the small rear side window and the back wheel arch.",
+   "location": "On the left side, behind the access door.",
+   "interacts": [
+    "quarter_glass_l",
+    "flare_rear_l",
+    "quarter_trim_l",
+    "tail_lamp_l"
+   ],
+   "accuracy": "The overall body size is Toyota's; this panel's curves and joins were judged from photos."
+  },
+  {
+   "id": "quarter_panel_r",
+   "name": "Rear quarter panel, right (driver's side)",
+   "category": "body",
+   "explode": [
+    -16,
+    2,
+    -5
+   ],
+   "confidence": "approximate",
+   "purpose": "Forms the rear side of the body behind the access door.",
+   "how": "A fixed panel that surrounds the small rear side window and the back wheel arch.",
+   "location": "On the right side, behind the access door.",
+   "interacts": [
+    "quarter_glass_r",
+    "flare_rear_r",
+    "quarter_trim_r",
+    "tail_lamp_r"
+   ],
+   "accuracy": "The overall body size is Toyota's; this panel's curves and joins were judged from photos."
+  },
+  {
+   "id": "nose_panel",
+   "name": "Nose panel",
+   "category": "body",
+   "explode": [
+    0,
+    4,
+    14
+   ],
+   "confidence": "approximate",
+   "purpose": "Fills the front of the body around the grille and headlamps.",
+   "how": "A fixed painted panel that the lamps and grille sit against.",
+   "location": "Across the front, below the bonnet.",
+   "interacts": [
+    "grille",
+    "headlamp_l",
+    "headlamp_r",
+    "bumper_front",
+    "radiator"
+   ],
+   "accuracy": "The shape was fitted to photos and how it splits from nearby panels is our estimate."
+  },
+  {
+   "id": "scoop_panel",
+   "name": "Front slot panel",
+   "category": "body",
+   "explode": [
+    0,
+    8,
+    18
+   ],
+   "confidence": "approximate",
+   "purpose": "A fixed strip with a slot, just ahead of the bonnet.",
+   "how": "It stays still when the bonnet opens; a mesh sits behind the slot.",
+   "location": "At the front edge, between the bonnet and the grille.",
+   "interacts": [
+    "scoop_mesh",
+    "bonnet",
+    "nose_panel"
+   ],
+   "accuracy": "The position was measured from photos, so it may be out by a few millimetres."
+  },
+  {
+   "id": "scuttle_panel",
+   "name": "Scuttle panel",
+   "category": "body",
+   "explode": [
+    0,
+    31,
+    4
+   ],
+   "confidence": "approximate",
+   "purpose": "Closes the gap between the bonnet and the windscreen and carries the wipers.",
+   "how": "A fixed panel that leads rainwater away from the engine bay.",
+   "location": "Across the base of the windscreen.",
+   "interacts": [
+    "scuttle_grille",
+    "wipers",
+    "windscreen",
+    "washer_nozzles"
+   ],
+   "accuracy": "The shape was judged from photos."
+  },
+  {
+   "id": "scuttle_grille",
+   "name": "Scuttle grille",
+   "category": "body",
+   "explode": [
+    0,
+    34,
+    4
+   ],
+   "confidence": "approximate",
+   "purpose": "Lets fresh air into the heating and ventilation system.",
+   "how": "Air passes through its slots while larger debris is held back.",
+   "location": "On the scuttle panel below the windscreen.",
+   "interacts": [
+    "scuttle_panel",
+    "air_vents"
+   ],
+   "accuracy": "Its slot pattern and position are estimated from photos."
+  },
+  {
+   "id": "front_door_l",
+   "name": "Front door, left (passenger side)",
+   "category": "doors",
+   "explode": [
+    23,
+    0,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Gets the driver and front passenger in and out.",
+   "how": "Hinged at its front edge. It must be wide open before the access door behind it can open.",
+   "location": "On the left side, beside the front seat.",
+   "interacts": [
+    "front_door_frame_l",
+    "front_door_glass_l",
+    "door_trim_front_l",
+    "door_mirror_l",
+    "access_door_l"
+   ],
+   "accuracy": "Toyota confirms the opening order, but our opening angle of about 70 degrees is an estimate."
+  },
+  {
+   "id": "front_door_r",
+   "name": "Front door, right (driver's side)",
+   "category": "doors",
+   "explode": [
+    -23,
+    0,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Gets the driver and front passenger in and out.",
+   "how": "Hinged at its front edge. It must be wide open before the access door behind it can open.",
+   "location": "On the right side, beside the front seat.",
+   "interacts": [
+    "front_door_frame_r",
+    "front_door_glass_r",
+    "door_trim_front_r",
+    "door_mirror_r",
+    "access_door_r"
+   ],
+   "accuracy": "Toyota confirms the opening order, but our opening angle of about 70 degrees is an estimate."
+  },
+  {
+   "id": "access_door_l",
+   "name": "Rear access door, left (passenger side)",
+   "category": "doors",
+   "explode": [
+    23,
+    0,
+    -7
+   ],
+   "confidence": "verified",
+   "purpose": "Widens the opening so people can reach the back seat.",
+   "how": "Hinged at the rear, it opens 90 degrees, but only after the front door is widely open. The handle is on the inside edge.",
+   "location": "On the left side, behind the front door.",
+   "interacts": [
+    "front_door_l",
+    "access_door_frame_l",
+    "door_trim_access_l",
+    "access_door_glass_l",
+    "seat_rear"
+   ],
+   "accuracy": "Toyota confirms the rear hinge, 90 degree opening and door order; our panel shape comes from photos."
+  },
+  {
+   "id": "access_door_r",
+   "name": "Rear access door, right (driver's side)",
+   "category": "doors",
+   "explode": [
+    -23,
+    0,
+    -7
+   ],
+   "confidence": "verified",
+   "purpose": "Widens the opening so people can reach the back seat.",
+   "how": "Hinged at the rear, it opens 90 degrees, but only after the front door is widely open. The handle is on the inside edge.",
+   "location": "On the right side, behind the front door.",
+   "interacts": [
+    "front_door_r",
+    "access_door_frame_r",
+    "door_trim_access_r",
+    "access_door_glass_r",
+    "seat_rear"
+   ],
+   "accuracy": "Toyota confirms the rear hinge, 90 degree opening and door order; our panel shape comes from photos."
+  },
+  {
+   "id": "front_door_frame_l",
+   "name": "Front door window frame, left (passenger side)",
+   "category": "doors",
+   "explode": [
+    24,
+    12,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Surrounds and guides the front window.",
+   "how": "A black frame fixed to the top of the door, so it swings with it.",
+   "location": "Above the left front door.",
+   "interacts": [
+    "front_door_l",
+    "front_door_glass_l"
+   ],
+   "accuracy": "The black finish is seen in Toyota photos, while its cross-section is estimated."
+  },
+  {
+   "id": "front_door_frame_r",
+   "name": "Front door window frame, right (driver's side)",
+   "category": "doors",
+   "explode": [
+    -24,
+    12,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Surrounds and guides the front window.",
+   "how": "A black frame fixed to the top of the door, so it swings with it.",
+   "location": "Above the right front door.",
+   "interacts": [
+    "front_door_r",
+    "front_door_glass_r"
+   ],
+   "accuracy": "The black finish is seen in Toyota photos, while its cross-section is estimated."
+  },
+  {
+   "id": "access_door_frame_l",
+   "name": "Access door window frame, left (passenger side)",
+   "category": "doors",
+   "explode": [
+    24,
+    12,
+    -7
+   ],
+   "confidence": "approximate",
+   "purpose": "Surrounds the window of the rear access door.",
+   "how": "A black frame that swings with the access door.",
+   "location": "Above the left rear access door.",
+   "interacts": [
+    "access_door_l",
+    "access_door_glass_l"
+   ],
+   "accuracy": "The black finish is seen in Toyota photos, while its cross-section is estimated."
+  },
+  {
+   "id": "access_door_frame_r",
+   "name": "Access door window frame, right (driver's side)",
+   "category": "doors",
+   "explode": [
+    -24,
+    12,
+    -7
+   ],
+   "confidence": "approximate",
+   "purpose": "Surrounds the window of the rear access door.",
+   "how": "A black frame that swings with the access door.",
+   "location": "Above the right rear access door.",
+   "interacts": [
+    "access_door_r",
+    "access_door_glass_r"
+   ],
+   "accuracy": "The black finish is seen in Toyota photos, while its cross-section is estimated."
+  },
+  {
+   "id": "rear_door",
+   "name": "Rear door",
+   "category": "doors",
+   "explode": [
+    0,
+    0,
+    -14
+   ],
+   "confidence": "verified",
+   "purpose": "Gives access to the boot and carries the spare wheel.",
+   "how": "Hinged on the left as seen from behind, with a damper that holds it half or fully open.",
+   "location": "Across the back of the vehicle.",
+   "interacts": [
+    "rear_door_hinges",
+    "rear_door_handle",
+    "rear_glass",
+    "spare_carrier",
+    "rear_door_trim"
+   ],
+   "accuracy": "Toyota confirms the hinge side and damper; the opening angle of about 90 degrees is our estimate."
+  },
+  {
+   "id": "rear_door_hinges",
+   "name": "Rear door hinges",
+   "category": "doors",
+   "explode": [
+    7,
+    0,
+    -17
+   ],
+   "confidence": "verified",
+   "purpose": "Carry the weight of the rear door and spare wheel.",
+   "how": "Black hinges on the outside let the door swing sideways.",
+   "location": "Beside the left tail lamp.",
+   "interacts": [
+    "rear_door",
+    "quarter_panel_l"
+   ],
+   "accuracy": "The black outside hinge on the left is confirmed by Toyota photos; its exact shape is estimated."
+  },
+  {
+   "id": "rear_door_handle",
+   "name": "Rear door handle",
+   "category": "doors",
+   "explode": [
+    -4,
+    0,
+    -22
+   ],
+   "confidence": "approximate",
+   "purpose": "Opens the rear door.",
+   "how": "Pull it to release the latch.",
+   "location": "On the rear door, towards the right-hand side.",
+   "interacts": [
+    "rear_door"
+   ],
+   "accuracy": "Its position and shape were judged from photos."
+  },
+  {
+   "id": "door_handle_front_l",
+   "name": "Front door handle, left (passenger side)",
+   "category": "doors",
+   "explode": [
+    28,
+    -2,
+    3
+   ],
+   "confidence": "verified",
+   "purpose": "Opens the front door from outside.",
+   "how": "Pulling it releases the door latch.",
+   "location": "Near the rear edge of the left front door.",
+   "interacts": [
+    "front_door_l"
+   ],
+   "accuracy": "The black finish is seen in Toyota photos; the position was measured from photos."
+  },
+  {
+   "id": "door_handle_front_r",
+   "name": "Front door handle, right (driver's side)",
+   "category": "doors",
+   "explode": [
+    -28,
+    -2,
+    3
+   ],
+   "confidence": "verified",
+   "purpose": "Opens the front door from outside.",
+   "how": "Pulling it releases the door latch.",
+   "location": "Near the rear edge of the right front door.",
+   "interacts": [
+    "front_door_r"
+   ],
+   "accuracy": "The black finish is seen in Toyota photos; the position was measured from photos."
+  },
+  {
+   "id": "fuel_flap",
+   "name": "Fuel filler flap",
+   "category": "doors",
+   "explode": [
+    23,
+    5,
+    -16
+   ],
+   "confidence": "verified",
+   "purpose": "Covers the fuel filler.",
+   "how": "A small square-round door that opens to reveal the cap.",
+   "location": "On the left rear quarter, ahead of the tail lamp.",
+   "interacts": [
+    "quarter_panel_l",
+    "fuel_tank"
+   ],
+   "accuracy": "Toyota photos confirm the side and shape; its size is measured from photos."
+  },
+  {
+   "id": "windscreen",
+   "name": "Windscreen",
+   "category": "glass",
+   "explode": [
+    0,
+    28,
+    1
+   ],
+   "confidence": "approximate",
+   "purpose": "Gives the driver a clear view and shields the cabin from wind.",
+   "how": "A fixed, upright sheet of glass held in a rubber seal.",
+   "location": "Between the two windscreen pillars.",
+   "interacts": [
+    "windscreen_seal",
+    "wipers",
+    "a_pillar_l",
+    "a_pillar_r",
+    "interior_mirror"
+   ],
+   "accuracy": "The shape comes from photos; its angle and glass thickness are not published."
+  },
+  {
+   "id": "windscreen_seal",
+   "name": "Windscreen seal",
+   "category": "glass",
+   "explode": [
+    0,
+    28,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Keeps water and wind out around the windscreen.",
+   "how": "A rubber strip fills the gap between glass and body.",
+   "location": "Around the edge of the windscreen.",
+   "interacts": [
+    "windscreen",
+    "roof",
+    "scuttle_panel"
+   ],
+   "accuracy": "The seal is simplified and its cross-section is estimated."
+  },
+  {
+   "id": "front_door_glass_l",
+   "name": "Front door window, left (passenger side)",
+   "category": "glass",
+   "explode": [
+    24,
+    21,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Lets you see out and open the side of the cabin.",
+   "how": "Winds down into the door using the window switch.",
+   "location": "In the left front door.",
+   "interacts": [
+    "front_door_l",
+    "front_door_frame_l",
+    "door_trim_front_l"
+   ],
+   "accuracy": "Window switches are confirmed for the front seats, but the glass shape is estimated from photos."
+  },
+  {
+   "id": "front_door_glass_r",
+   "name": "Front door window, right (driver's side)",
+   "category": "glass",
+   "explode": [
+    -24,
+    21,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Lets you see out and open the side of the cabin.",
+   "how": "Winds down into the door using the window switch.",
+   "location": "In the right front door.",
+   "interacts": [
+    "front_door_r",
+    "front_door_frame_r",
+    "door_trim_front_r"
+   ],
+   "accuracy": "Window switches are confirmed for the front seats, but the glass shape is estimated from photos."
+  },
+  {
+   "id": "access_door_glass_l",
+   "name": "Access door window, left (passenger side)",
+   "category": "glass",
+   "explode": [
+    24,
+    21,
+    -7
+   ],
+   "confidence": "approximate",
+   "purpose": "Gives rear passengers a view out.",
+   "how": "It very likely does not open; only the front seats have window switches.",
+   "location": "In the left rear access door.",
+   "interacts": [
+    "access_door_l",
+    "access_door_frame_l"
+   ],
+   "accuracy": "The fixed window is deduced from the owner's manual and the shape is estimated from photos."
+  },
+  {
+   "id": "access_door_glass_r",
+   "name": "Access door window, right (driver's side)",
+   "category": "glass",
+   "explode": [
+    -24,
+    21,
+    -7
+   ],
+   "confidence": "approximate",
+   "purpose": "Gives rear passengers a view out.",
+   "how": "It very likely does not open; only the front seats have window switches.",
+   "location": "In the right rear access door.",
+   "interacts": [
+    "access_door_r",
+    "access_door_frame_r"
+   ],
+   "accuracy": "The fixed window is deduced from the owner's manual and the shape is estimated from photos."
+  },
+  {
+   "id": "quarter_glass_l",
+   "name": "Rear side window, left (passenger side)",
+   "category": "glass",
+   "explode": [
+    20,
+    6,
+    -11
+   ],
+   "confidence": "approximate",
+   "purpose": "Gives a view from the rear corner of the cabin.",
+   "how": "A fixed window set into the rear quarter panel.",
+   "location": "Behind the left access door.",
+   "interacts": [
+    "quarter_panel_l",
+    "quarter_trim_l"
+   ],
+   "accuracy": "The shape was judged from photos, and Japanese privacy glass was an option."
+  },
+  {
+   "id": "quarter_glass_r",
+   "name": "Rear side window, right (driver's side)",
+   "category": "glass",
+   "explode": [
+    -20,
+    6,
+    -11
+   ],
+   "confidence": "approximate",
+   "purpose": "Gives a view from the rear corner of the cabin.",
+   "how": "A fixed window set into the rear quarter panel.",
+   "location": "Behind the right access door.",
+   "interacts": [
+    "quarter_panel_r",
+    "quarter_trim_r"
+   ],
+   "accuracy": "The shape was judged from photos, and Japanese privacy glass was an option."
+  },
+  {
+   "id": "rear_glass",
+   "name": "Rear opening window",
+   "category": "glass",
+   "explode": [
+    0,
+    9,
+    -23
+   ],
+   "confidence": "verified",
+   "purpose": "Lets you load small items without opening the whole rear door.",
+   "how": "Unlocked with the key or remote, it swings up on damper stays.",
+   "location": "In the top half of the rear door.",
+   "interacts": [
+    "rear_door",
+    "rear_wiper",
+    "spoiler_rear"
+   ],
+   "accuracy": "Toyota confirms the separate opening glass; its outline is measured from photos."
+  },
+  {
+   "id": "wipers",
+   "name": "Windscreen wipers",
+   "category": "glass",
+   "explode": [
+    0,
+    31,
+    20
+   ],
+   "confidence": "verified",
+   "purpose": "Clear rain and spray from the windscreen.",
+   "how": "Three short wipers sweep together to cover the wide, flat screen.",
+   "location": "Along the base of the windscreen.",
+   "interacts": [
+    "windscreen",
+    "washer_nozzles",
+    "scuttle_panel"
+   ],
+   "accuracy": "Toyota confirms three front wipers; their sweep and parking side are our estimate."
+  },
+  {
+   "id": "rear_wiper",
+   "name": "Rear wiper",
+   "category": "glass",
+   "explode": [
+    -4,
+    6,
+    -28
+   ],
+   "confidence": "approximate",
+   "purpose": "Clears the rear window.",
+   "how": "A single arm sweeps across the glass.",
+   "location": "On the rear window.",
+   "interacts": [
+    "rear_glass",
+    "rear_door"
+   ],
+   "accuracy": "It was an option in Japan and appears on Toyota's press car; its shape is estimated."
+  },
+  {
+   "id": "washer_nozzles",
+   "name": "Washer jets",
+   "category": "glass",
+   "explode": [
+    0,
+    47,
+    11
+   ],
+   "confidence": "approximate",
+   "purpose": "Spray washer fluid on to the windscreen.",
+   "how": "A pump sends fluid from the washer bottle through the jets.",
+   "location": "Just ahead of the windscreen.",
+   "interacts": [
+    "washer_bottle",
+    "wipers"
+   ],
+   "accuracy": "Positions were measured from photos; the hose route is not modelled from a source."
+  },
+  {
+   "id": "headlamp_l",
+   "name": "Headlamp, left (passenger side)",
+   "category": "lights",
+   "explode": [
+    4,
+    0,
+    17
+   ],
+   "confidence": "verified",
+   "purpose": "Lights the road ahead at night.",
+   "how": "A halogen bulb shines into a shaped reflector that spreads the beam.",
+   "location": "At the left end of the grille.",
+   "interacts": [
+    "grille",
+    "nose_panel",
+    "battery",
+    "fuse_box"
+   ],
+   "accuracy": "Toyota confirms halogen multi-reflector headlamps; the internal depth is our estimate."
+  },
+  {
+   "id": "headlamp_r",
+   "name": "Headlamp, right (driver's side)",
+   "category": "lights",
+   "explode": [
+    -4,
+    0,
+    17
+   ],
+   "confidence": "verified",
+   "purpose": "Lights the road ahead at night.",
+   "how": "A halogen bulb shines into a shaped reflector that spreads the beam.",
+   "location": "At the right end of the grille.",
+   "interacts": [
+    "grille",
+    "nose_panel",
+    "battery",
+    "fuse_box"
+   ],
+   "accuracy": "Toyota confirms halogen multi-reflector headlamps; the internal depth is our estimate."
+  },
+  {
+   "id": "turn_lamp_front_l",
+   "name": "Front indicator, left (passenger side)",
+   "category": "lights",
+   "explode": [
+    13,
+    6,
+    17
+   ],
+   "confidence": "approximate",
+   "purpose": "Signals a turn or lane change to people around you.",
+   "how": "An orange lamp that flashes when the indicator stalk is used.",
+   "location": "At the left front corner.",
+   "interacts": [
+    "front_wing_l",
+    "steering_column",
+    "fuse_box"
+   ],
+   "accuracy": "The orange colour is seen in Toyota photos; its shape and insides are estimated."
+  },
+  {
+   "id": "turn_lamp_front_r",
+   "name": "Front indicator, right (driver's side)",
+   "category": "lights",
+   "explode": [
+    -13,
+    6,
+    17
+   ],
+   "confidence": "approximate",
+   "purpose": "Signals a turn or lane change to people around you.",
+   "how": "An orange lamp that flashes when the indicator stalk is used.",
+   "location": "At the right front corner.",
+   "interacts": [
+    "front_wing_r",
+    "steering_column",
+    "fuse_box"
+   ],
+   "accuracy": "The orange colour is seen in Toyota photos; its shape and insides are estimated."
+  },
+  {
+   "id": "side_marker_l",
+   "name": "Side indicator, left (passenger side)",
+   "category": "lights",
+   "explode": [
+    30,
+    3,
+    6
+   ],
+   "confidence": "approximate",
+   "purpose": "Shows your turn signal to traffic alongside.",
+   "how": "Flashes together with the front and rear indicators.",
+   "location": "On the left front wing.",
+   "interacts": [
+    "front_wing_l",
+    "turn_lamp_front_l"
+   ],
+   "accuracy": "The position was measured from photos and its function is assumed."
+  },
+  {
+   "id": "side_marker_r",
+   "name": "Side indicator, right (driver's side)",
+   "category": "lights",
+   "explode": [
+    -30,
+    3,
+    6
+   ],
+   "confidence": "approximate",
+   "purpose": "Shows your turn signal to traffic alongside.",
+   "how": "Flashes together with the front and rear indicators.",
+   "location": "On the right front wing.",
+   "interacts": [
+    "front_wing_r",
+    "turn_lamp_front_r"
+   ],
+   "accuracy": "The position was measured from photos and its function is assumed."
+  },
+  {
+   "id": "fog_lamp_l",
+   "name": "Front fog lamp, left (passenger side)",
+   "category": "lights",
+   "explode": [
+    6,
+    -2,
+    27
+   ],
+   "confidence": "approximate",
+   "purpose": "Helps in fog with a low, wide beam.",
+   "how": "A round lamp set low to shine under the mist.",
+   "location": "In the left end of the front bumper.",
+   "interacts": [
+    "bumper_front",
+    "bumper_corner_front_l"
+   ],
+   "accuracy": "Press sources report them as standard; the lamp depth is estimated."
+  },
+  {
+   "id": "fog_lamp_r",
+   "name": "Front fog lamp, right (driver's side)",
+   "category": "lights",
+   "explode": [
+    -6,
+    -2,
+    27
+   ],
+   "confidence": "approximate",
+   "purpose": "Helps in fog with a low, wide beam.",
+   "how": "A round lamp set low to shine under the mist.",
+   "location": "In the right end of the front bumper.",
+   "interacts": [
+    "bumper_front",
+    "bumper_corner_front_r"
+   ],
+   "accuracy": "Press sources report them as standard; the lamp depth is estimated."
+  },
+  {
+   "id": "tail_lamp_l",
+   "name": "Tail lamp, left (passenger side)",
+   "category": "lights",
+   "explode": [
+    9,
+    3,
+    -18
+   ],
+   "confidence": "approximate",
+   "purpose": "Shows your tail, brake and turn signals to drivers behind.",
+   "how": "Coloured lens sections light up as needed.",
+   "location": "At the left rear corner.",
+   "interacts": [
+    "quarter_panel_l",
+    "fuse_box",
+    "stop_lamp_high"
+   ],
+   "accuracy": "The outline was measured from photos and the inside layout is estimated."
+  },
+  {
+   "id": "tail_lamp_r",
+   "name": "Tail lamp, right (driver's side)",
+   "category": "lights",
+   "explode": [
+    -9,
+    3,
+    -18
+   ],
+   "confidence": "approximate",
+   "purpose": "Shows your tail, brake and turn signals to drivers behind.",
+   "how": "Coloured lens sections light up as needed.",
+   "location": "At the right rear corner.",
+   "interacts": [
+    "quarter_panel_r",
+    "fuse_box",
+    "stop_lamp_high"
+   ],
+   "accuracy": "The outline was measured from photos and the inside layout is estimated."
+  },
+  {
+   "id": "bumper_lamp_l",
+   "name": "Rear fog lamp, left (passenger side)",
+   "category": "lights",
+   "explode": [
+    4,
+    -4,
+    -22
+   ],
+   "confidence": "verified",
+   "purpose": "Makes the vehicle easier to see from behind in fog.",
+   "how": "A bright red rear light switched on in poor visibility.",
+   "location": "In the left side of the rear bumper.",
+   "interacts": [
+    "bumper_rear",
+    "tail_lamp_l"
+   ],
+   "accuracy": "Toyota confirms left and right rear fog lamps; their shape is measured from photos."
+  },
+  {
+   "id": "bumper_lamp_r",
+   "name": "Rear fog lamp, right (driver's side)",
+   "category": "lights",
+   "explode": [
+    -4,
+    -4,
+    -22
+   ],
+   "confidence": "verified",
+   "purpose": "Makes the vehicle easier to see from behind in fog.",
+   "how": "A bright red rear light switched on in poor visibility.",
+   "location": "In the right side of the rear bumper.",
+   "interacts": [
+    "bumper_rear",
+    "tail_lamp_r"
+   ],
+   "accuracy": "Toyota confirms left and right rear fog lamps; their shape is measured from photos."
+  },
+  {
+   "id": "stop_lamp_high",
+   "name": "High brake light",
+   "category": "lights",
+   "explode": [
+    0,
+    31,
+    -25
+   ],
+   "confidence": "verified",
+   "purpose": "Gives following drivers a brake light at eye level.",
+   "how": "LEDs light when you press the brake pedal.",
+   "location": "In the rear roof spoiler.",
+   "interacts": [
+    "spoiler_rear",
+    "pedals"
+   ],
+   "accuracy": "Toyota confirms an LED brake light in the spoiler; its size is estimated."
+  },
+  {
+   "id": "grille",
+   "name": "Grille",
+   "category": "trim",
+   "explode": [
+    0,
+    0,
+    22
+   ],
+   "confidence": "verified",
+   "purpose": "Lets cooling air reach the radiator and carries the name.",
+   "how": "Air flows through the openings while the silver TOYOTA lettering sits across them.",
+   "location": "Between the headlamps.",
+   "interacts": [
+    "radiator",
+    "headlamp_l",
+    "headlamp_r",
+    "nose_panel"
+   ],
+   "accuracy": "Toyota photos confirm the silver lettering; the mesh pattern is matched by eye."
+  },
+  {
+   "id": "scoop_mesh",
+   "name": "Front slot mesh",
+   "category": "trim",
+   "explode": [
+    0,
+    11,
+    23
+   ],
+   "confidence": "approximate",
+   "purpose": "Stops debris passing through the slot above the grille.",
+   "how": "Air can pass through the small openings.",
+   "location": "Behind the slot in the front panel.",
+   "interacts": [
+    "scoop_panel"
+   ],
+   "accuracy": "The mesh pattern is our own estimate from photos."
+  },
+  {
+   "id": "bumper_front",
+   "name": "Front bumper",
+   "category": "trim",
+   "explode": [
+    0,
+    -3,
+    22
+   ],
+   "confidence": "approximate",
+   "purpose": "Takes light knocks and covers the front of the frame.",
+   "how": "A shaped cover with a lower air opening, finished black on this edition.",
+   "location": "Across the front, low down.",
+   "interacts": [
+    "fog_lamp_l",
+    "fog_lamp_r",
+    "plate_front",
+    "skid_front",
+    "frame"
+   ],
+   "accuracy": "The black finish is reported by the press and the shape is fitted to photos."
+  },
+  {
+   "id": "bumper_corner_front_l",
+   "name": "Front bumper end, left (passenger side)",
+   "category": "trim",
+   "explode": [
+    11,
+    -3,
+    21
+   ],
+   "confidence": "approximate",
+   "purpose": "Protects and finishes the front corner.",
+   "how": "A separate black cap at the end of the bumper.",
+   "location": "At the left front corner.",
+   "interacts": [
+    "bumper_front",
+    "flare_front_l",
+    "fog_lamp_l"
+   ],
+   "accuracy": "How it splits from the main bumper is our reading of photos."
+  },
+  {
+   "id": "bumper_corner_front_r",
+   "name": "Front bumper end, right (driver's side)",
+   "category": "trim",
+   "explode": [
+    -11,
+    -3,
+    21
+   ],
+   "confidence": "approximate",
+   "purpose": "Protects and finishes the front corner.",
+   "how": "A separate black cap at the end of the bumper.",
+   "location": "At the right front corner.",
+   "interacts": [
+    "bumper_front",
+    "flare_front_r",
+    "fog_lamp_r"
+   ],
+   "accuracy": "How it splits from the main bumper is our reading of photos."
+  },
+  {
+   "id": "bumper_rear",
+   "name": "Rear bumper",
+   "category": "trim",
+   "explode": [
+    0,
+    -4,
+    -18
+   ],
+   "confidence": "approximate",
+   "purpose": "Takes light knocks and gives a step at the back.",
+   "how": "A black cover wrapping round the rear corners, holding the rear fog lamps.",
+   "location": "Across the back, below the rear door.",
+   "interacts": [
+    "bumper_lamp_l",
+    "bumper_lamp_r",
+    "plate_rear",
+    "frame"
+   ],
+   "accuracy": "The black finish is reported by the press and the shape is fitted to photos."
+  },
+  {
+   "id": "bumper_corner_l",
+   "name": "Rear bumper end, left (passenger side)",
+   "category": "trim",
+   "explode": [
+    13,
+    -3,
+    -18
+   ],
+   "confidence": "approximate",
+   "purpose": "Protects the rear corner of the body.",
+   "how": "A separate black wing piece beside the main rear bumper.",
+   "location": "At the left rear corner.",
+   "interacts": [
+    "bumper_rear",
+    "quarter_panel_l",
+    "flare_rear_l"
+   ],
+   "accuracy": "Its edges were measured from photos."
+  },
+  {
+   "id": "bumper_corner_r",
+   "name": "Rear bumper end, right (driver's side)",
+   "category": "trim",
+   "explode": [
+    -13,
+    -3,
+    -18
+   ],
+   "confidence": "approximate",
+   "purpose": "Protects the rear corner of the body.",
+   "how": "A separate black wing piece beside the main rear bumper.",
+   "location": "At the right rear corner.",
+   "interacts": [
+    "bumper_rear",
+    "quarter_panel_r",
+    "flare_rear_r"
+   ],
+   "accuracy": "Its edges were measured from photos."
+  },
+  {
+   "id": "skid_front",
+   "name": "Front bumper skid plate",
+   "category": "trim",
+   "explode": [
+    0,
+    -10,
+    21
+   ],
+   "confidence": "approximate",
+   "purpose": "Protects the bottom of the front bumper on rough ground.",
+   "how": "Its sloping face lets obstacles slide past.",
+   "location": "Under the front bumper.",
+   "interacts": [
+    "bumper_front",
+    "guard_engine"
+   ],
+   "accuracy": "The shape was judged from photos."
+  },
+  {
+   "id": "flare_front_l",
+   "name": "Front wheel-arch trim, left (passenger side)",
+   "category": "trim",
+   "explode": [
+    27,
+    0,
+    4
+   ],
+   "confidence": "verified",
+   "purpose": "Widens the arch and catches mud and stones.",
+   "how": "A black moulding fixed around the wheel opening.",
+   "location": "Around the left front wheel arch.",
+   "interacts": [
+    "front_wing_l",
+    "arch_liner_front_l"
+   ],
+   "accuracy": "Toyota photos confirm the black finish; the outline was measured from photos."
+  },
+  {
+   "id": "flare_front_r",
+   "name": "Front wheel-arch trim, right (driver's side)",
+   "category": "trim",
+   "explode": [
+    -27,
+    0,
+    4
+   ],
+   "confidence": "verified",
+   "purpose": "Widens the arch and catches mud and stones.",
+   "how": "A black moulding fixed around the wheel opening.",
+   "location": "Around the right front wheel arch.",
+   "interacts": [
+    "front_wing_r",
+    "arch_liner_front_r"
+   ],
+   "accuracy": "Toyota photos confirm the black finish; the outline was measured from photos."
+  },
+  {
+   "id": "flare_rear_l",
+   "name": "Rear wheel-arch trim, left (passenger side)",
+   "category": "trim",
+   "explode": [
+    24,
+    0,
+    -5
+   ],
+   "confidence": "verified",
+   "purpose": "Widens the rear arch and catches mud and stones.",
+   "how": "A black moulding fixed around the wheel opening.",
+   "location": "Around the left rear wheel arch.",
+   "interacts": [
+    "quarter_panel_l",
+    "arch_liner_rear_l"
+   ],
+   "accuracy": "Toyota photos confirm the black finish; the outline was measured from photos."
+  },
+  {
+   "id": "flare_rear_r",
+   "name": "Rear wheel-arch trim, right (driver's side)",
+   "category": "trim",
+   "explode": [
+    -24,
+    0,
+    -5
+   ],
+   "confidence": "verified",
+   "purpose": "Widens the rear arch and catches mud and stones.",
+   "how": "A black moulding fixed around the wheel opening.",
+   "location": "Around the right rear wheel arch.",
+   "interacts": [
+    "quarter_panel_r",
+    "arch_liner_rear_r"
+   ],
+   "accuracy": "Toyota photos confirm the black finish; the outline was measured from photos."
+  },
+  {
+   "id": "arch_liner_front_l",
+   "name": "Front arch liner, left (passenger side)",
+   "category": "trim",
+   "explode": [
+    12,
+    1,
+    2
+   ],
+   "confidence": "approximate",
+   "purpose": "Shields the back of the wing from water and stones.",
+   "how": "A plastic lining inside the wheel arch.",
+   "location": "Behind the left front wheel.",
+   "interacts": [
+    "front_wing_l",
+    "inner_wings"
+   ],
+   "accuracy": "The liner is a simplified shape with no measured source."
+  },
+  {
+   "id": "arch_liner_front_r",
+   "name": "Front arch liner, right (driver's side)",
+   "category": "trim",
+   "explode": [
+    -12,
+    1,
+    2
+   ],
+   "confidence": "approximate",
+   "purpose": "Shields the back of the wing from water and stones.",
+   "how": "A plastic lining inside the wheel arch.",
+   "location": "Behind the right front wheel.",
+   "interacts": [
+    "front_wing_r",
+    "inner_wings"
+   ],
+   "accuracy": "The liner is a simplified shape with no measured source."
+  },
+  {
+   "id": "arch_liner_rear_l",
+   "name": "Rear arch liner, left (passenger side)",
+   "category": "trim",
+   "explode": [
+    11,
+    0,
+    -2
+   ],
+   "confidence": "approximate",
+   "purpose": "Protects the inside of the rear arch from road spray.",
+   "how": "A plastic lining that sits over the rear tyre.",
+   "location": "Inside the left rear wheel arch.",
+   "interacts": [
+    "flare_rear_l",
+    "quarter_panel_l"
+   ],
+   "accuracy": "The liner is a simplified shape with no measured source."
+  },
+  {
+   "id": "arch_liner_rear_r",
+   "name": "Rear arch liner, right (driver's side)",
+   "category": "trim",
+   "explode": [
+    -11,
+    0,
+    -2
+   ],
+   "confidence": "approximate",
+   "purpose": "Protects the inside of the rear arch from road spray.",
+   "how": "A plastic lining that sits over the rear tyre.",
+   "location": "Inside the right rear wheel arch.",
+   "interacts": [
+    "flare_rear_r",
+    "quarter_panel_r"
+   ],
+   "accuracy": "The liner is a simplified shape with no measured source."
+  },
+  {
+   "id": "front_door_cladding_l",
+   "name": "Front door lower trim, left (passenger side)",
+   "category": "trim",
+   "explode": [
+    27,
+    -4,
+    3
+   ],
+   "confidence": "verified",
+   "purpose": "Protects the bottom of the door from stone chips and scuffs.",
+   "how": "A black strip fixed to the door, so it swings with it.",
+   "location": "Low on the left front door.",
+   "interacts": [
+    "front_door_l",
+    "side_step_l"
+   ],
+   "accuracy": "Toyota photos confirm the black lower trim; its height was measured from photos."
+  },
+  {
+   "id": "front_door_cladding_r",
+   "name": "Front door lower trim, right (driver's side)",
+   "category": "trim",
+   "explode": [
+    -27,
+    -4,
+    3
+   ],
+   "confidence": "verified",
+   "purpose": "Protects the bottom of the door from stone chips and scuffs.",
+   "how": "A black strip fixed to the door, so it swings with it.",
+   "location": "Low on the right front door.",
+   "interacts": [
+    "front_door_r",
+    "side_step_r"
+   ],
+   "accuracy": "Toyota photos confirm the black lower trim; its height was measured from photos."
+  },
+  {
+   "id": "access_door_cladding_l",
+   "name": "Access door lower trim, left (passenger side)",
+   "category": "trim",
+   "explode": [
+    27,
+    -4,
+    -7
+   ],
+   "confidence": "verified",
+   "purpose": "Protects the bottom of the access door from scuffs.",
+   "how": "A black strip that moves with the door.",
+   "location": "Low on the left rear access door.",
+   "interacts": [
+    "access_door_l",
+    "side_step_l"
+   ],
+   "accuracy": "Toyota photos confirm the black lower trim; its height was measured from photos."
+  },
+  {
+   "id": "access_door_cladding_r",
+   "name": "Access door lower trim, right (driver's side)",
+   "category": "trim",
+   "explode": [
+    -27,
+    -4,
+    -7
+   ],
+   "confidence": "verified",
+   "purpose": "Protects the bottom of the access door from scuffs.",
+   "how": "A black strip that moves with the door.",
+   "location": "Low on the right rear access door.",
+   "interacts": [
+    "access_door_r",
+    "side_step_r"
+   ],
+   "accuracy": "Toyota photos confirm the black lower trim; its height was measured from photos."
+  },
+  {
+   "id": "rear_door_cladding",
+   "name": "Rear door lower trim",
+   "category": "trim",
+   "explode": [
+    0,
+    -2,
+    -22
+   ],
+   "confidence": "approximate",
+   "purpose": "Protects the lower edge of the rear door.",
+   "how": "A black strip fixed across the door.",
+   "location": "Along the bottom of the rear door.",
+   "interacts": [
+    "rear_door",
+    "bumper_rear"
+   ],
+   "accuracy": "The strip's height was measured from photos."
+  },
+  {
+   "id": "side_step_l",
+   "name": "Side step, left (passenger side)",
+   "category": "accessories",
+   "explode": [
+    27,
+    -10,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Makes it easier to climb in and reach the roof edge.",
+   "how": "A fixed step below the doors.",
+   "location": "Under the left doors.",
+   "interacts": [
+    "front_door_l",
+    "access_door_l",
+    "frame"
+   ],
+   "accuracy": "Reported as standard on this edition; the size and mounting brackets are our estimate."
+  },
+  {
+   "id": "side_step_r",
+   "name": "Side step, right (driver's side)",
+   "category": "accessories",
+   "explode": [
+    -27,
+    -10,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Makes it easier to climb in and reach the roof edge.",
+   "how": "A fixed step below the doors.",
+   "location": "Under the right doors.",
+   "interacts": [
+    "front_door_r",
+    "access_door_r",
+    "frame"
+   ],
+   "accuracy": "Reported as standard on this edition; the size and mounting brackets are our estimate."
+  },
+  {
+   "id": "mud_flap_rear_l",
+   "name": "Rear mud flap, left (passenger side)",
+   "category": "trim",
+   "explode": [
+    13,
+    -6,
+    -14
+   ],
+   "confidence": "verified",
+   "purpose": "Stops the rear tyre throwing mud and stones backwards.",
+   "how": "A black flap hangs just behind the wheel.",
+   "location": "Behind the left rear wheel.",
+   "interacts": [
+    "flare_rear_l",
+    "bumper_corner_l"
+   ],
+   "accuracy": "Toyota confirms standard mud guards; the flap size was measured from photos."
+  },
+  {
+   "id": "mud_flap_rear_r",
+   "name": "Rear mud flap, right (driver's side)",
+   "category": "trim",
+   "explode": [
+    -13,
+    -6,
+    -14
+   ],
+   "confidence": "verified",
+   "purpose": "Stops the rear tyre throwing mud and stones backwards.",
+   "how": "A black flap hangs just behind the wheel.",
+   "location": "Behind the right rear wheel.",
+   "interacts": [
+    "flare_rear_r",
+    "bumper_corner_r"
+   ],
+   "accuracy": "Toyota confirms standard mud guards; the flap size was measured from photos."
+  },
+  {
+   "id": "spoiler_rear",
+   "name": "Rear roof spoiler",
+   "category": "trim",
+   "explode": [
+    0,
+    29,
+    -22
+   ],
+   "confidence": "verified",
+   "purpose": "Finishes the roof edge and houses the high brake light.",
+   "how": "A fixed black lip above the rear window.",
+   "location": "At the back edge of the roof.",
+   "interacts": [
+    "stop_lamp_high",
+    "roof",
+    "rear_glass"
+   ],
+   "accuracy": "Toyota confirms a standard spoiler with brake light; its shape was measured from photos."
+  },
+  {
+   "id": "door_mirror_l",
+   "name": "Door mirror, left (passenger side)",
+   "category": "trim",
+   "explode": [
+    30,
+    4,
+    5
+   ],
+   "confidence": "verified",
+   "purpose": "Shows the driver the road behind and alongside.",
+   "how": "A black mirror housing mounted on the front door.",
+   "location": "At the front of the left front door.",
+   "interacts": [
+    "front_door_l",
+    "door_trim_front_l"
+   ],
+   "accuracy": "Toyota photos show the black housing; the mirror shape is estimated."
+  },
+  {
+   "id": "door_mirror_r",
+   "name": "Door mirror, right (driver's side)",
+   "category": "trim",
+   "explode": [
+    -30,
+    4,
+    5
+   ],
+   "confidence": "verified",
+   "purpose": "Shows the driver the road behind and alongside.",
+   "how": "A black mirror housing mounted on the front door.",
+   "location": "At the front of the right front door.",
+   "interacts": [
+    "front_door_r",
+    "door_trim_front_r"
+   ],
+   "accuracy": "Toyota photos show the black housing; the mirror shape is estimated."
+  },
+  {
+   "id": "wing_mirror_stalk",
+   "name": "Front wing view mirror",
+   "category": "trim",
+   "explode": [
+    13,
+    8,
+    24
+   ],
+   "confidence": "verified",
+   "purpose": "Lets the driver see the blind area around the near front corner.",
+   "how": "Two small mirrors on a beige stalk reflect views the driver cannot see directly.",
+   "location": "On the left (passenger side) front wing.",
+   "interacts": [
+    "front_wing_l"
+   ],
+   "accuracy": "Toyota photos confirm the side and beige colour; the mirror angles are estimated."
+  },
+  {
+   "id": "aerial",
+   "name": "Radio aerial",
+   "category": "trim",
+   "explode": [
+    -22,
+    16,
+    4
+   ],
+   "confidence": "verified",
+   "purpose": "Picks up radio signals.",
+   "how": "A thin mast that can be removed.",
+   "location": "On the right (driver's side) front wing, near the windscreen pillar.",
+   "interacts": [
+    "front_wing_r",
+    "centre_stack"
+   ],
+   "accuracy": "Toyota confirms a removable mast on the right wing; its length is estimated."
+  },
+  {
+   "id": "badge_rear",
+   "name": "Toyota rear badge",
+   "category": "trim",
+   "explode": [
+    6,
+    0,
+    -24
+   ],
+   "confidence": "verified",
+   "purpose": "Identifies the maker.",
+   "how": "The Toyota oval with the name underneath, fixed to the rear door.",
+   "location": "To the left of the spare wheel.",
+   "interacts": [
+    "rear_door"
+   ],
+   "accuracy": "Toyota photos confirm it; its size and position were measured from photos."
+  },
+  {
+   "id": "badge_fj_cruiser",
+   "name": "FJ Cruiser badge",
+   "category": "trim",
+   "explode": [
+    -6,
+    0,
+    -24
+   ],
+   "confidence": "verified",
+   "purpose": "Shows the model name.",
+   "how": "A raised lettering badge fixed to the rear door.",
+   "location": "To the right of the spare wheel.",
+   "interacts": [
+    "rear_door"
+   ],
+   "accuracy": "Seen on a photo of a real car and hidden in Toyota's press photo, so its exact style is estimated."
+  },
+  {
+   "id": "plate_front",
+   "name": "Front number plate",
+   "category": "trim",
+   "explode": [
+    0,
+    0,
+    28
+   ],
+   "confidence": "approximate",
+   "purpose": "Identifies the vehicle from the front.",
+   "how": "A flat plate fixed to a bracket on the bumper.",
+   "location": "In the middle of the front bumper.",
+   "interacts": [
+    "bumper_front"
+   ],
+   "accuracy": "The position was measured from photos and the plate is only a representation."
+  },
+  {
+   "id": "plate_rear",
+   "name": "Rear number plate",
+   "category": "trim",
+   "explode": [
+    0,
+    -4,
+    -25
+   ],
+   "confidence": "approximate",
+   "purpose": "Identifies the vehicle from behind.",
+   "how": "A flat plate fixed near the bumper.",
+   "location": "Low in the middle at the back.",
+   "interacts": [
+    "bumper_rear"
+   ],
+   "accuracy": "The position was measured from photos and the plate is only a representation."
+  },
+  {
+   "id": "spare_carrier",
+   "name": "Spare wheel bracket",
+   "category": "trim",
+   "explode": [
+    0,
+    0,
+    -19
+   ],
+   "confidence": "approximate",
+   "purpose": "Holds the spare wheel on the rear door.",
+   "how": "The wheel bolts to the bracket and swings with the door.",
+   "location": "On the outside of the rear door.",
+   "interacts": [
+    "rear_door",
+    "spare_cover",
+    "wheel_17_steel"
+   ],
+   "accuracy": "The bracket is hidden in photos, so its shape is estimated."
+  },
+  {
+   "id": "spare_cover",
+   "name": "Spare wheel cover",
+   "category": "trim",
+   "explode": [
+    0,
+    0,
+    -28
+   ],
+   "confidence": "verified",
+   "purpose": "Protects the spare wheel from weather and dirt.",
+   "how": "A soft black cover with a round hard centre that has horizontal ridges.",
+   "location": "Over the spare on the rear door.",
+   "interacts": [
+    "spare_carrier",
+    "rear_door"
+   ],
+   "accuracy": "Toyota photos and brochure confirm the design; the dimensions were measured from photos."
+  },
+  {
+   "id": "wheel_20_alloy",
+   "name": "20-inch alloy wheel",
+   "category": "wheels",
+   "explode": [
+    12,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Carries the tyre on this Final Edition.",
+   "how": "Six pairs of slim silver-grey spokes, with six nuts and a small Toyota centre cap.",
+   "location": "On the four hubs; the spare has its own copy on the rear door.",
+   "interacts": [
+    "tyre_245_60r20",
+    "front_knuckle_l",
+    "front_knuckle_r",
+    "rear_axle"
+   ],
+   "accuracy": "Toyota photos confirm the design; the size and hub figures come from press and specialist sources.",
+   "specs": [
+    [
+     "Size",
+     "20 x 7J"
+    ],
+    [
+     "Offset",
+     "+15 mm"
+    ],
+    [
+     "Stud pattern",
+     "6 x 139.7 mm"
+    ],
+    [
+     "Centre bore",
+     "106.1 mm"
+    ],
+    [
+     "Wheel nut torque (US manual)",
+     "113 Nm"
+    ]
+   ]
+  },
+  {
+   "id": "wheel_17_steel",
+   "name": "17-inch steel wheel",
+   "category": "wheels",
+   "explode": [
+    12,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "A tough, plain wheel offered on Japanese cars.",
+   "how": "A pressed steel disc and rim carry a 17-inch tyre.",
+   "location": "On the four hubs; the spare has its own copy on the rear door.",
+   "interacts": [
+    "tyre_265_70r17",
+    "front_knuckle_l",
+    "front_knuckle_r",
+    "rear_axle"
+   ],
+   "accuracy": "The size is from the brochure and the offset from specialist sources; our wheel face is modelled by eye.",
+   "specs": [
+    [
+     "Size",
+     "17 x 7.5J"
+    ],
+    [
+     "Offset",
+     "+15 mm"
+    ],
+    [
+     "Stud pattern",
+     "6 x 139.7 mm"
+    ],
+    [
+     "Centre bore",
+     "106.1 mm"
+    ]
+   ]
+  },
+  {
+   "id": "wheel_17_alloy",
+   "name": "17-inch alloy wheel",
+   "category": "wheels",
+   "explode": [
+    12,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "A lighter-looking factory option to steel.",
+   "how": "A cast alloy wheel that carries a 17-inch tyre.",
+   "location": "On the four hubs; the spare has its own copy on the rear door.",
+   "interacts": [
+    "tyre_265_70r17",
+    "front_knuckle_l",
+    "front_knuckle_r",
+    "rear_axle"
+   ],
+   "accuracy": "The size is from the brochure and the offset from specialist sources; the spoke shape is estimated.",
+   "specs": [
+    [
+     "Size",
+     "17 x 7.5J"
+    ],
+    [
+     "Offset",
+     "+15 mm"
+    ],
+    [
+     "Stud pattern",
+     "6 x 139.7 mm"
+    ],
+    [
+     "Centre bore",
+     "106.1 mm"
+    ]
+   ]
+  },
+  {
+   "id": "wheel_photo",
+   "name": "Bronze wheel from the photo car",
+   "category": "wheels",
+   "explode": [
+    12,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Recreates the wheels on the modified car in the reference photos.",
+   "how": "A 17-inch bronze wheel in place of the factory one.",
+   "location": "On the four hubs; the spare has its own copy on the rear door.",
+   "interacts": [
+    "tyre_265_70r17",
+    "front_knuckle_l",
+    "front_knuckle_r",
+    "rear_axle"
+   ],
+   "accuracy": "This is not a factory wheel and its shape and size are judged from photos."
+  },
+  {
+   "id": "wheel_mesh8",
+   "name": "Black mesh wheel",
+   "category": "wheels",
+   "explode": [
+    12,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "An optional look with a fine spoke pattern.",
+   "how": "A 17-inch black wheel of our own generic design.",
+   "location": "On the four hubs; the spare has its own copy on the rear door.",
+   "interacts": [
+    "tyre_265_75r17",
+    "front_knuckle_l",
+    "front_knuckle_r",
+    "rear_axle"
+   ],
+   "accuracy": "A made-up design that does not copy any real product."
+  },
+  {
+   "id": "wheel_beadlock",
+   "name": "Black ring-style wheel",
+   "category": "wheels",
+   "explode": [
+    12,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "An optional off-road look.",
+   "how": "A 17-inch black wheel with a bolted-ring style around the edge.",
+   "location": "On the four hubs; the spare has its own copy on the rear door.",
+   "interacts": [
+    "tyre_285_70r17",
+    "front_knuckle_l",
+    "front_knuckle_r",
+    "rear_axle"
+   ],
+   "accuracy": "A generic visual design; the ring is not shown as a working tyre clamp."
+  },
+  {
+   "id": "tyre_245_60r20",
+   "name": "245/60R20 tyre",
+   "category": "wheels",
+   "explode": [
+    20,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "The factory tyre for the Final Edition.",
+   "how": "A fairly low sidewall around a 20-inch wheel keeps the factory overall height.",
+   "location": "Around the road wheels when this size is chosen.",
+   "interacts": [
+    "wheel_20_alloy"
+   ],
+   "accuracy": "The size is reported by the motoring press; diameter is calculated and the tread is our own.",
+   "specs": [
+    [
+     "Size",
+     "245/60R20"
+    ],
+    [
+     "Nominal diameter",
+     "About 802 mm"
+    ]
+   ]
+  },
+  {
+   "id": "tyre_265_70r17",
+   "name": "265/70R17 tyre",
+   "category": "wheels",
+   "explode": [
+    20,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "The factory size for Japanese 17-inch wheels.",
+   "how": "Its taller sidewall gives almost the same overall size as the 20-inch set.",
+   "location": "Around the road wheels when this size is chosen.",
+   "interacts": [
+    "wheel_17_steel",
+    "wheel_17_alloy",
+    "mud_flap_rear_l",
+    "mud_flap_rear_r"
+   ],
+   "accuracy": "The size is in the brochure; diameter is calculated and the tread is our own.",
+   "specs": [
+    [
+     "Size",
+     "265/70R17"
+    ],
+    [
+     "Nominal diameter",
+     "About 803 mm"
+    ]
+   ]
+  },
+  {
+   "id": "tyre_265_60r20",
+   "name": "265/60R20 tyre",
+   "category": "wheels",
+   "explode": [
+    20,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "A slightly taller, wider choice for the 20-inch wheel.",
+   "how": "It raises the body about 12 mm; we ask for at least a 25 mm lift.",
+   "location": "Around the road wheels when this size is chosen.",
+   "interacts": [
+    "wheel_20_alloy"
+   ],
+   "accuracy": "Diameter is calculated from the size, while fitment advice and tread are estimates.",
+   "specs": [
+    [
+     "Size",
+     "265/60R20"
+    ],
+    [
+     "Nominal diameter",
+     "About 826 mm"
+    ]
+   ]
+  },
+  {
+   "id": "tyre_275_60r20",
+   "name": "275/60R20 tyre",
+   "category": "wheels",
+   "explode": [
+    20,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "A larger choice for the 20-inch wheel.",
+   "how": "It raises the body about 18 mm; we ask for a 50 mm lift and the liner may need trimming.",
+   "location": "Around the road wheels when this size is chosen.",
+   "interacts": [
+    "wheel_20_alloy"
+   ],
+   "accuracy": "Diameter is calculated from the size, while fitment advice and tread are estimates.",
+   "specs": [
+    [
+     "Size",
+     "275/60R20"
+    ],
+    [
+     "Nominal diameter",
+     "About 838 mm"
+    ]
+   ]
+  },
+  {
+   "id": "tyre_265_75r17",
+   "name": "265/75R17 tyre",
+   "category": "wheels",
+   "explode": [
+    20,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "A modest step up for 17-inch wheels.",
+   "how": "It raises the body about 13 mm; we ask for a 25 mm lift.",
+   "location": "Around the road wheels when this size is chosen.",
+   "interacts": [
+    "wheel_17_steel",
+    "wheel_17_alloy",
+    "mud_flap_rear_l",
+    "mud_flap_rear_r"
+   ],
+   "accuracy": "Diameter is calculated from the size, while fitment advice and tread are estimates.",
+   "specs": [
+    [
+     "Size",
+     "265/75R17"
+    ],
+    [
+     "Nominal diameter",
+     "About 829 mm"
+    ]
+   ]
+  },
+  {
+   "id": "tyre_285_70r17",
+   "name": "285/70R17 tyre",
+   "category": "wheels",
+   "explode": [
+    20,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "A wider all-terrain style size for 17-inch wheels.",
+   "how": "It raises the body about 14 mm; we ask for a 50 mm lift and some trimming may be needed.",
+   "location": "Around the road wheels when this size is chosen.",
+   "interacts": [
+    "wheel_17_steel",
+    "wheel_17_alloy",
+    "mud_flap_rear_l",
+    "mud_flap_rear_r"
+   ],
+   "accuracy": "Diameter is calculated from the size, while fitment advice and tread are estimates.",
+   "specs": [
+    [
+     "Size",
+     "285/70R17"
+    ],
+    [
+     "Nominal diameter",
+     "About 831 mm"
+    ]
+   ]
+  },
+  {
+   "id": "tyre_255_80r17",
+   "name": "255/80R17 tyre",
+   "category": "wheels",
+   "explode": [
+    20,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "A tall, narrow choice for 17-inch wheels.",
+   "how": "It raises the body about 19 mm; its narrower width is likely to clear the suspension arm better.",
+   "location": "Around the road wheels when this size is chosen.",
+   "interacts": [
+    "wheel_17_steel",
+    "wheel_17_alloy",
+    "mud_flap_rear_l",
+    "mud_flap_rear_r"
+   ],
+   "accuracy": "Diameter is calculated from the size, while fitment advice and tread are estimates.",
+   "specs": [
+    [
+     "Size",
+     "255/80R17"
+    ],
+    [
+     "Nominal diameter",
+     "About 840 mm"
+    ]
+   ]
+  },
+  {
+   "id": "tyre_285_75r17",
+   "name": "285/75R17 tyre",
+   "category": "wheels",
+   "explode": [
+    20,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "A large off-road size for 17-inch wheels.",
+   "how": "It raises the body about 28 mm; we ask for a 75 mm lift and trimming is likely.",
+   "location": "Around the road wheels when this size is chosen.",
+   "interacts": [
+    "wheel_17_steel",
+    "wheel_17_alloy",
+    "mud_flap_rear_l",
+    "mud_flap_rear_r"
+   ],
+   "accuracy": "Diameter is calculated from the size, while fitment advice and tread are estimates.",
+   "specs": [
+    [
+     "Size",
+     "285/75R17"
+    ],
+    [
+     "Nominal diameter",
+     "About 859 mm"
+    ]
+   ]
+  },
+  {
+   "id": "tyre_315_70r17",
+   "name": "315/70R17 tyre",
+   "category": "wheels",
+   "explode": [
+    20,
+    0,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "The biggest choice, about 35 inches tall.",
+   "how": "It raises the body about 35 mm and needs a 75 mm lift plus cutting.",
+   "location": "Around the road wheels when this size is chosen.",
+   "interacts": [
+    "wheel_17_steel",
+    "wheel_17_alloy",
+    "mud_flap_rear_l",
+    "mud_flap_rear_r"
+   ],
+   "accuracy": "Diameter is calculated from the size, while fitment advice and tread are estimates.",
+   "specs": [
+    [
+     "Size",
+     "315/70R17"
+    ],
+    [
+     "Nominal diameter",
+     "About 873 mm"
+    ]
+   ]
+  },
+  {
+   "id": "rock_slider_l",
+   "name": "Rock slider, left (passenger side)",
+   "category": "accessories",
+   "explode": [
+    27,
+    -12,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Protects the sill from rocks and can serve as a step.",
+   "how": "A strong tube bolted or welded to the frame, fitted instead of the side step.",
+   "location": "Under the left doors.",
+   "interacts": [
+    "frame",
+    "front_door_l",
+    "access_door_l"
+   ],
+   "accuracy": "A generic design with an estimated size.",
+   "specs": [
+    [
+     "Design size",
+     "1650 x 180 x 70 mm (estimate)"
+    ]
+   ]
+  },
+  {
+   "id": "rock_slider_r",
+   "name": "Rock slider, right (driver's side)",
+   "category": "accessories",
+   "explode": [
+    -27,
+    -12,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Protects the sill from rocks and can serve as a step.",
+   "how": "A strong tube bolted or welded to the frame, fitted instead of the side step.",
+   "location": "Under the right doors.",
+   "interacts": [
+    "frame",
+    "front_door_r",
+    "access_door_r"
+   ],
+   "accuracy": "A generic design with an estimated size.",
+   "specs": [
+    [
+     "Design size",
+     "1650 x 180 x 70 mm (estimate)"
+    ]
+   ]
+  },
+  {
+   "id": "roof_rack_full",
+   "name": "Full-length roof rack",
+   "category": "accessories",
+   "explode": [
+    0,
+    45,
+    -2
+   ],
+   "confidence": "approximate",
+   "purpose": "Carries luggage along the whole roof.",
+   "how": "A flat platform clamped to the roof gutters or mounting points.",
+   "location": "On the roof.",
+   "interacts": [
+    "roof",
+    "light_bar_rack"
+   ],
+   "accuracy": "A generic design sized from aftermarket listings; load limits were not found.",
+   "specs": [
+    [
+     "Size",
+     "About 2260 to 2275 x 1280 to 1300 mm"
+    ]
+   ]
+  },
+  {
+   "id": "roof_rack_half",
+   "name": "Half-length roof rack",
+   "category": "accessories",
+   "explode": [
+    0,
+    49,
+    -2
+   ],
+   "confidence": "approximate",
+   "purpose": "Carries lighter loads with a shorter rack.",
+   "how": "A shorter platform clamped to the roof gutters.",
+   "location": "On the roof.",
+   "interacts": [
+    "roof",
+    "light_bar_rack"
+   ],
+   "accuracy": "A generic design sized from an aftermarket listing.",
+   "specs": [
+    [
+     "Size",
+     "About 1460 x 1300 x 130 mm"
+    ]
+   ]
+  },
+  {
+   "id": "roof_basket",
+   "name": "Roof basket",
+   "category": "accessories",
+   "explode": [
+    0,
+    53,
+    -2
+   ],
+   "confidence": "approximate",
+   "purpose": "Holds loose or bulky items on the roof.",
+   "how": "An open steel tray with raised sides, fixed to the gutters or cross bars.",
+   "location": "On the roof.",
+   "interacts": [
+    "roof"
+   ],
+   "accuracy": "A generic design whose size is our estimate.",
+   "specs": [
+    [
+     "Design size",
+     "1300 x 1150 x 150 mm (estimate)"
+    ]
+   ]
+  },
+  {
+   "id": "bull_bar",
+   "name": "Bull bar",
+   "category": "accessories",
+   "explode": [
+    0,
+    0,
+    32
+   ],
+   "confidence": "approximate",
+   "purpose": "A strong replacement front bumper for off-road use.",
+   "how": "It replaces the factory bumper and bolts to the front of the frame.",
+   "location": "Across the front.",
+   "interacts": [
+    "frame",
+    "spot_lamps",
+    "bumper_front"
+   ],
+   "accuracy": "A generic design; its size is estimated and road rules should be checked.",
+   "specs": [
+    [
+     "Design size",
+     "1850 x 350 x 600 mm (estimate)"
+    ]
+   ]
+  },
+  {
+   "id": "spot_lamps",
+   "name": "Bull bar spot lamps",
+   "category": "accessories",
+   "explode": [
+    0,
+    9,
+    34
+   ],
+   "confidence": "approximate",
+   "purpose": "Add long-range light for dark tracks.",
+   "how": "A pair of round lamps fixed to tabs on the bull bar.",
+   "location": "On top of the bull bar.",
+   "interacts": [
+    "bull_bar",
+    "battery",
+    "fuse_box"
+   ],
+   "accuracy": "A generic design with estimated size, and road use may be restricted."
+  },
+  {
+   "id": "rear_bar",
+   "name": "Rear bar",
+   "category": "accessories",
+   "explode": [
+    0,
+    -5,
+    -30
+   ],
+   "confidence": "approximate",
+   "purpose": "A strong replacement for the rear bumper.",
+   "how": "It bolts to the rear of the frame and needs the plastic bumper cut or removed.",
+   "location": "Across the back.",
+   "interacts": [
+    "frame",
+    "rear_carrier",
+    "bumper_rear"
+   ],
+   "accuracy": "A generic design with an estimated size.",
+   "specs": [
+    [
+     "Design size",
+     "1850 x 300 x 350 mm (estimate)"
+    ]
+   ]
+  },
+  {
+   "id": "rear_carrier",
+   "name": "Swing-out spare carrier",
+   "category": "accessories",
+   "explode": [
+    0,
+    2,
+    -38
+   ],
+   "confidence": "approximate",
+   "purpose": "Takes the spare wheel weight off the rear door.",
+   "how": "An arm pivots from the rear bar and must be swung out before the door opens.",
+   "location": "Behind the rear door, on the rear bar.",
+   "interacts": [
+    "rear_bar",
+    "rear_door",
+    "spare_carrier"
+   ],
+   "accuracy": "The arm and pivot are our own design, with the pivot placed on the door hinge side."
+  },
+  {
+   "id": "snorkel",
+   "name": "Snorkel",
+   "category": "accessories",
+   "explode": [
+    -28,
+    10,
+    6
+   ],
+   "confidence": "approximate",
+   "purpose": "Draws engine air from higher up, away from dust and water.",
+   "how": "A tube feeds the air box from a head beside the roof.",
+   "location": "Up the right (driver's side) front wing and windscreen pillar.",
+   "interacts": [
+    "air_box",
+    "front_wing_r",
+    "a_pillar_r",
+    "aerial"
+   ],
+   "accuracy": "A generic shape on the side shown in a fitting guide; fit on a Japanese car is unconfirmed.",
+   "specs": [
+    [
+     "Wing hole (from fitting guide)",
+     "105 mm"
+    ]
+   ]
+  },
+  {
+   "id": "light_bar_screen",
+   "name": "Light bar above windscreen",
+   "category": "accessories",
+   "explode": [
+    0,
+    42,
+    13
+   ],
+   "confidence": "approximate",
+   "purpose": "Throws a wide beam ahead on dark tracks.",
+   "how": "A long lamp on brackets at the roof edge; it can add wind noise.",
+   "location": "Above the windscreen.",
+   "interacts": [
+    "roof",
+    "a_pillar_l",
+    "a_pillar_r",
+    "fuse_box"
+   ],
+   "accuracy": "A generic design sized from a retailer listing, and road use may be restricted.",
+   "specs": [
+    [
+     "Size",
+     "About 1270 x 80 x 90 mm"
+    ]
+   ]
+  },
+  {
+   "id": "light_bar_rack",
+   "name": "Rack-front light bar",
+   "category": "accessories",
+   "explode": [
+    0,
+    57,
+    11
+   ],
+   "confidence": "approximate",
+   "purpose": "Lights the track ahead from the front of a roof rack.",
+   "how": "A long lamp fixed to the rack, so a full or half rack is needed.",
+   "location": "At the front of the roof rack.",
+   "interacts": [
+    "roof_rack_full",
+    "roof_rack_half",
+    "fuse_box"
+   ],
+   "accuracy": "A generic design with an estimated size.",
+   "specs": [
+    [
+     "Design size",
+     "1000 to 1200 x 80 x 90 mm (estimate)"
+    ]
+   ]
+  },
+  {
+   "id": "pod_light_l",
+   "name": "Pillar light, left (passenger side)",
+   "category": "accessories",
+   "explode": [
+    20,
+    28,
+    10
+   ],
+   "confidence": "approximate",
+   "purpose": "A small extra lamp to light the track and verge.",
+   "how": "Bolted on a bracket near the base of the windscreen pillar.",
+   "location": "At the foot of the left windscreen pillar.",
+   "interacts": [
+    "a_pillar_l",
+    "wing_mirror_stalk",
+    "fuse_box"
+   ],
+   "accuracy": "A generic design with estimated size; check it does not block the wing mirror view.",
+   "specs": [
+    [
+     "Design size",
+     "100 x 100 x 90 mm (estimate)"
+    ]
+   ]
+  },
+  {
+   "id": "pod_light_r",
+   "name": "Pillar light, right (driver's side)",
+   "category": "accessories",
+   "explode": [
+    -20,
+    28,
+    10
+   ],
+   "confidence": "approximate",
+   "purpose": "A small extra lamp to light the track and verge.",
+   "how": "Bolted on a bracket near the base of the windscreen pillar.",
+   "location": "At the foot of the right windscreen pillar.",
+   "interacts": [
+    "a_pillar_r",
+    "snorkel",
+    "fuse_box"
+   ],
+   "accuracy": "A generic design with estimated size; it cannot be fitted with the snorkel.",
+   "specs": [
+    [
+     "Design size",
+     "100 x 100 x 90 mm (estimate)"
+    ]
+   ]
+  },
+  {
+   "id": "seat_front_l",
+   "name": "Front seat, left (passenger side)",
+   "category": "cabin",
+   "explode": [
+    4,
+    23,
+    0
+   ],
+   "confidence": "verified",
+   "purpose": "Seats the passenger side occupant.",
+   "how": "Beige water-repellent fabric centres with black sides and headrest, plus an armrest.",
+   "location": "Front of the cabin, left side.",
+   "interacts": [
+    "floor_front",
+    "seatbelts",
+    "centre_console"
+   ],
+   "accuracy": "Toyota confirms the materials and colours; the seat shape is modelled from photos."
+  },
+  {
+   "id": "seat_front_r",
+   "name": "Front seat, right (driver's side)",
+   "category": "cabin",
+   "explode": [
+    -4,
+    23,
+    0
+   ],
+   "confidence": "verified",
+   "purpose": "Seats the driver's side occupant.",
+   "how": "Beige water-repellent fabric centres with black sides and headrest, plus an armrest.",
+   "location": "Front of the cabin, right side.",
+   "interacts": [
+    "floor_front",
+    "seatbelts",
+    "centre_console"
+   ],
+   "accuracy": "Toyota confirms the materials and colours; the seat shape is modelled from photos."
+  },
+  {
+   "id": "seat_rear",
+   "name": "Rear seat",
+   "category": "cabin",
+   "explode": [
+    0,
+    26,
+    -4
+   ],
+   "confidence": "verified",
+   "purpose": "Seats three people and folds to make load space.",
+   "how": "Split 60:40, each section double-folds.",
+   "location": "Behind the front seats.",
+   "interacts": [
+    "floor_rear",
+    "seatbelts",
+    "boot_floor",
+    "access_door_l",
+    "access_door_r"
+   ],
+   "accuracy": "Toyota confirms five seats and the split fold; the shape is modelled from photos."
+  },
+  {
+   "id": "seatbelts",
+   "name": "Seat belts",
+   "category": "cabin",
+   "explode": [
+    0,
+    30,
+    -2
+   ],
+   "confidence": "approximate",
+   "purpose": "Hold occupants in their seats in a crash or hard stop.",
+   "how": "A retractor lets the strap move gently and locks it on a sudden pull.",
+   "location": "At each of the five seats.",
+   "interacts": [
+    "seat_front_l",
+    "seat_front_r",
+    "seat_rear",
+    "front_door_l",
+    "front_door_r"
+   ],
+   "accuracy": "Belt routes and buckles are estimated from photos."
+  },
+  {
+   "id": "body_inner",
+   "name": "Inner body and door openings",
+   "category": "cabin",
+   "explode": [
+    0,
+    8,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Forms the painted structure around the cabin that doors and trim attach to.",
+   "how": "Welded steel sills, pillars and frames surround the openings.",
+   "location": "Inside the outer body panels.",
+   "interacts": [
+    "frame",
+    "floor_front",
+    "floor_rear",
+    "firewall"
+   ],
+   "accuracy": "The inner structure is simplified and largely estimated."
+  },
+  {
+   "id": "floor_front",
+   "name": "Front floor",
+   "category": "cabin",
+   "explode": [
+    0,
+    20,
+    3
+   ],
+   "confidence": "verified",
+   "purpose": "Supports the front occupants' feet and seats.",
+   "how": "A washable covering over the shaped floor.",
+   "location": "Under the front seats.",
+   "interacts": [
+    "body_inner",
+    "seat_front_l",
+    "seat_front_r",
+    "centre_console"
+   ],
+   "accuracy": "Toyota confirms a washable floor; its contours are estimated."
+  },
+  {
+   "id": "floor_rear",
+   "name": "Rear floor",
+   "category": "cabin",
+   "explode": [
+    0,
+    20,
+    -4
+   ],
+   "confidence": "verified",
+   "purpose": "Supports rear passengers' feet.",
+   "how": "A washable covering over the floor pan.",
+   "location": "Under the rear seat.",
+   "interacts": [
+    "body_inner",
+    "seat_rear"
+   ],
+   "accuracy": "Toyota confirms a washable floor; its contours are estimated."
+  },
+  {
+   "id": "boot_floor",
+   "name": "Boot floor",
+   "category": "cabin",
+   "explode": [
+    0,
+    20,
+    -13
+   ],
+   "confidence": "verified",
+   "purpose": "Gives a flat place to carry luggage.",
+   "how": "A washable deck that is easy to wipe clean.",
+   "location": "Behind the rear seat.",
+   "interacts": [
+    "seat_rear",
+    "rear_door",
+    "quarter_trim_l",
+    "quarter_trim_r"
+   ],
+   "accuracy": "Toyota confirms the washable deck; its size is estimated."
+  },
+  {
+   "id": "headliner",
+   "name": "Roof lining",
+   "category": "cabin",
+   "explode": [
+    0,
+    32,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Covers the bare roof and softens noise.",
+   "how": "A shaped trim panel fixed under the roof.",
+   "location": "Above the seats.",
+   "interacts": [
+    "roof",
+    "sun_visors",
+    "interior_mirror"
+   ],
+   "accuracy": "The shape and finish are estimated from photos."
+  },
+  {
+   "id": "door_trim_front_l",
+   "name": "Front door trim, left (passenger side)",
+   "category": "cabin",
+   "explode": [
+    14,
+    20,
+    2
+   ],
+   "confidence": "approximate",
+   "purpose": "Covers the inside of the door and holds its handle and switches.",
+   "how": "A trim panel that swings with the door.",
+   "location": "Inside the left front door.",
+   "interacts": [
+    "front_door_l",
+    "front_door_glass_l",
+    "seatbelts"
+   ],
+   "accuracy": "Black trim ornaments are reported; the layout is modelled from photos."
+  },
+  {
+   "id": "door_trim_front_r",
+   "name": "Front door trim, right (driver's side)",
+   "category": "cabin",
+   "explode": [
+    -14,
+    20,
+    2
+   ],
+   "confidence": "approximate",
+   "purpose": "Covers the inside of the door and holds its handle and switches.",
+   "how": "A trim panel that swings with the door.",
+   "location": "Inside the right front door.",
+   "interacts": [
+    "front_door_r",
+    "front_door_glass_r",
+    "seatbelts"
+   ],
+   "accuracy": "Black trim ornaments are reported; the layout is modelled from photos."
+  },
+  {
+   "id": "door_trim_access_l",
+   "name": "Access door trim, left (passenger side)",
+   "category": "cabin",
+   "explode": [
+    14,
+    20,
+    -6
+   ],
+   "confidence": "approximate",
+   "purpose": "Covers the inside of the access door and houses its handle.",
+   "how": "A trim panel that swings with the access door.",
+   "location": "Inside the left access door.",
+   "interacts": [
+    "access_door_l",
+    "seat_rear"
+   ],
+   "accuracy": "The handle position follows the manual, but the trim shape is estimated."
+  },
+  {
+   "id": "door_trim_access_r",
+   "name": "Access door trim, right (driver's side)",
+   "category": "cabin",
+   "explode": [
+    -14,
+    20,
+    -6
+   ],
+   "confidence": "approximate",
+   "purpose": "Covers the inside of the access door and houses its handle.",
+   "how": "A trim panel that swings with the access door.",
+   "location": "Inside the right access door.",
+   "interacts": [
+    "access_door_r",
+    "seat_rear"
+   ],
+   "accuracy": "The handle position follows the manual, but the trim shape is estimated."
+  },
+  {
+   "id": "quarter_trim_l",
+   "name": "Rear side trim, left (passenger side)",
+   "category": "cabin",
+   "explode": [
+    11,
+    21,
+    -9
+   ],
+   "confidence": "approximate",
+   "purpose": "Covers the inside of the rear quarter and load area.",
+   "how": "Fixed plastic trim; the right side of the boot has a tray and box.",
+   "location": "Behind the left access door.",
+   "interacts": [
+    "quarter_panel_l",
+    "quarter_glass_l",
+    "boot_floor",
+    "seatbelts"
+   ],
+   "accuracy": "Toyota lists a right-side luggage tray; our trim shapes are estimated."
+  },
+  {
+   "id": "quarter_trim_r",
+   "name": "Rear side trim, right (driver's side)",
+   "category": "cabin",
+   "explode": [
+    -11,
+    21,
+    -9
+   ],
+   "confidence": "approximate",
+   "purpose": "Covers the inside of the rear quarter and load area.",
+   "how": "Fixed plastic trim; the right side of the boot has a tray and box.",
+   "location": "Behind the right access door.",
+   "interacts": [
+    "quarter_panel_r",
+    "quarter_glass_r",
+    "boot_floor",
+    "seatbelts"
+   ],
+   "accuracy": "Toyota lists a right-side luggage tray; our trim shapes are estimated."
+  },
+  {
+   "id": "rear_door_trim",
+   "name": "Rear door trim",
+   "category": "cabin",
+   "explode": [
+    0,
+    17,
+    -18
+   ],
+   "confidence": "approximate",
+   "purpose": "Covers the inside of the rear door.",
+   "how": "A trim panel that swings with the door.",
+   "location": "On the inner face of the rear door.",
+   "interacts": [
+    "rear_door",
+    "boot_floor"
+   ],
+   "accuracy": "The shape is estimated from photos."
+  },
+  {
+   "id": "dashboard",
+   "name": "Dashboard",
+   "category": "controls",
+   "explode": [
+    0,
+    24,
+    8
+   ],
+   "confidence": "verified",
+   "purpose": "Holds the instruments, vents and controls in front of the front seats.",
+   "how": "A flat, upright dash with grab handles at the ends and an upper storage box on the driver's side.",
+   "location": "Across the front of the cabin.",
+   "interacts": [
+    "dash_panel",
+    "instrument_cluster",
+    "centre_stack",
+    "glovebox",
+    "firewall"
+   ],
+   "accuracy": "Toyota photos and brochure confirm the layout; depths and curves are estimated."
+  },
+  {
+   "id": "dash_panel",
+   "name": "Dashboard front panels",
+   "category": "controls",
+   "explode": [
+    0,
+    29,
+    5
+   ],
+   "confidence": "approximate",
+   "purpose": "Finishes the face of the dashboard around the controls.",
+   "how": "Separate trim sections fit around the instruments, glovebox and vents.",
+   "location": "On the face of the dashboard.",
+   "interacts": [
+    "dashboard",
+    "instrument_cluster",
+    "glovebox",
+    "air_vents"
+   ],
+   "accuracy": "How the panels are divided is our own estimate from photos."
+  },
+  {
+   "id": "centre_stack",
+   "name": "Centre control panel",
+   "category": "controls",
+   "explode": [
+    0,
+    27,
+    -1
+   ],
+   "confidence": "verified",
+   "purpose": "Groups the heating controls and audio space.",
+   "how": "Round buttons sit on a plain audio panel above three round heater dials.",
+   "location": "In the middle of the dashboard.",
+   "interacts": [
+    "dashboard",
+    "air_vents",
+    "aerial"
+   ],
+   "accuracy": "Toyota photos confirm the blank audio panel and dials; button functions are not mapped."
+  },
+  {
+   "id": "air_vents",
+   "name": "Air vents",
+   "category": "controls",
+   "explode": [
+    0,
+    33,
+    2
+   ],
+   "confidence": "verified",
+   "purpose": "Direct fresh, warm or cool air into the cabin.",
+   "how": "Slats steer the air; two rectangular vents flank a small digital display.",
+   "location": "Across the top of the dashboard.",
+   "interacts": [
+    "dashboard",
+    "centre_stack",
+    "scuttle_grille"
+   ],
+   "accuracy": "Toyota photos confirm the centre vents; the internal ducts are not modelled from a source."
+  },
+  {
+   "id": "instrument_cluster",
+   "name": "Instruments",
+   "category": "controls",
+   "explode": [
+    -3,
+    30,
+    0
+   ],
+   "confidence": "verified",
+   "purpose": "Shows speed, engine revs, fuel, temperature and gear.",
+   "how": "Three analogue sections: rev counter left, speedometer centre, smaller gauges right.",
+   "location": "Behind the steering wheel on the right.",
+   "interacts": [
+    "dashboard",
+    "steering_wheel",
+    "dash_panel"
+   ],
+   "accuracy": "Toyota confirms the layout and Japanese km/h scale; dial artwork is recreated by eye.",
+   "specs": [
+    [
+     "Speedometer",
+     "0 to 180 km/h"
+    ]
+   ]
+  },
+  {
+   "id": "steering_wheel",
+   "name": "Steering wheel",
+   "category": "controls",
+   "explode": [
+    -4,
+    24,
+    -7
+   ],
+   "confidence": "approximate",
+   "purpose": "Lets the driver steer.",
+   "how": "A leather three-spoke wheel with an airbag pad and audio switches.",
+   "location": "In front of the right-hand seat.",
+   "interacts": [
+    "steering_column",
+    "instrument_cluster",
+    "steering_rack"
+   ],
+   "accuracy": "The leather three-spoke design is reported by the press; switch details are estimated."
+  },
+  {
+   "id": "steering_column",
+   "name": "Steering column and stalks",
+   "category": "controls",
+   "explode": [
+    -8,
+    24,
+    -2
+   ],
+   "confidence": "approximate",
+   "purpose": "Passes steering movement down and carries the control stalks.",
+   "how": "Turning the shaft moves the steering rack; stalks work lights and wipers.",
+   "location": "Behind the steering wheel.",
+   "interacts": [
+    "steering_wheel",
+    "steering_rack",
+    "wipers",
+    "turn_lamp_front_l",
+    "turn_lamp_front_r"
+   ],
+   "accuracy": "Which stalk does what follows Japanese convention and is not sourced."
+  },
+  {
+   "id": "glovebox",
+   "name": "Glovebox",
+   "category": "controls",
+   "explode": [
+    5,
+    27,
+    2
+   ],
+   "confidence": "approximate",
+   "purpose": "Stores small items.",
+   "how": "A hinged lid opens to reach the compartment.",
+   "location": "Low on the dashboard, passenger side.",
+   "interacts": [
+    "dashboard",
+    "dash_panel"
+   ],
+   "accuracy": "Its size and hinge are estimated from photos."
+  },
+  {
+   "id": "centre_console",
+   "name": "Centre console",
+   "category": "controls",
+   "explode": [
+    0,
+    22,
+    1
+   ],
+   "confidence": "verified",
+   "purpose": "Houses the levers and cup holders between the front seats.",
+   "how": "A moulded trim unit fixed to the floor.",
+   "location": "Between the front seats.",
+   "interacts": [
+    "gear_lever",
+    "transfer_lever",
+    "handbrake",
+    "floor_front"
+   ],
+   "accuracy": "Toyota photos confirm the layout; the dimensions are estimated."
+  },
+  {
+   "id": "gear_lever",
+   "name": "Gear lever",
+   "category": "controls",
+   "explode": [
+    0,
+    28,
+    -3
+   ],
+   "confidence": "verified",
+   "purpose": "Selects park, reverse, neutral and drive.",
+   "how": "The large knob moves through a stepped gate to control the automatic gearbox.",
+   "location": "On the floor console.",
+   "interacts": [
+    "gearbox",
+    "centre_console"
+   ],
+   "accuracy": "Toyota photos confirm the floor lever and gate; the linkage is not modelled."
+  },
+  {
+   "id": "transfer_lever",
+   "name": "Four-wheel drive lever",
+   "category": "controls",
+   "explode": [
+    2,
+    31,
+    1
+   ],
+   "confidence": "verified",
+   "purpose": "Switches between two-wheel drive, four-wheel drive and low range.",
+   "how": "It controls the transfer case; low range gives more pulling power at slow speeds.",
+   "location": "Beside the gear lever.",
+   "interacts": [
+    "transfer_case",
+    "centre_console"
+   ],
+   "accuracy": "Toyota photos confirm the second lever; the linkage is not modelled."
+  },
+  {
+   "id": "handbrake",
+   "name": "Handbrake",
+   "category": "controls",
+   "explode": [
+    -3,
+    28,
+    -2
+   ],
+   "confidence": "verified",
+   "purpose": "Holds the vehicle still when parked.",
+   "how": "Pulling the lever applies the parking brake.",
+   "location": "On the driver's (right) side of the console.",
+   "interacts": [
+    "centre_console",
+    "rear_axle"
+   ],
+   "accuracy": "Toyota photos confirm the lever and side; the cable run is not modelled."
+  },
+  {
+   "id": "pedals",
+   "name": "Pedals",
+   "category": "controls",
+   "explode": [
+    -3,
+    20,
+    9
+   ],
+   "confidence": "approximate",
+   "purpose": "Control braking and acceleration.",
+   "how": "The accelerator is on the right with the brake beside it; a footrest is on the left.",
+   "location": "In the driver's footwell.",
+   "interacts": [
+    "brake_booster",
+    "firewall",
+    "stop_lamp_high"
+   ],
+   "accuracy": "The right-hand-drive pedal shapes are estimated because no suitable photo was found."
+  },
+  {
+   "id": "interior_mirror",
+   "name": "Rear-view mirror",
+   "category": "controls",
+   "explode": [
+    0,
+    30,
+    9
+   ],
+   "confidence": "approximate",
+   "purpose": "Shows the view behind through the rear window.",
+   "how": "An adjustable mirror on a short stalk.",
+   "location": "At the top of the windscreen.",
+   "interacts": [
+    "windscreen",
+    "headliner"
+   ],
+   "accuracy": "Its shape and mounting are estimated."
+  },
+  {
+   "id": "sun_visors",
+   "name": "Sun visors",
+   "category": "controls",
+   "explode": [
+    0,
+    35,
+    8
+   ],
+   "confidence": "approximate",
+   "purpose": "Block glare from a low sun.",
+   "how": "Flaps hinge down from the roof edge.",
+   "location": "Above the windscreen, inside.",
+   "interacts": [
+    "headliner",
+    "windscreen"
+   ],
+   "accuracy": "Sizes and hinges are estimated."
+  },
+  {
+   "id": "engine_block",
+   "name": "Cylinder block",
+   "category": "engine",
+   "explode": [
+    0,
+    13,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Forms the core of the V6 engine.",
+   "how": "Six pistons move in its cylinders and turn the crankshaft.",
+   "location": "Low in the middle of the engine.",
+   "interacts": [
+    "engine_heads",
+    "engine_sump",
+    "engine_timing_cover",
+    "gearbox"
+   ],
+   "accuracy": "The figures come from our 1GR-FE engine model data; the outside shape is simplified.",
+   "specs": [
+    [
+     "Engine",
+     "1GR-FE V6 petrol"
+    ],
+    [
+     "Displacement",
+     "3956 cc"
+    ],
+    [
+     "Bore x stroke",
+     "94.0 x 95.0 mm"
+    ],
+    [
+     "Material",
+     "Aluminium with cast-iron liners"
+    ]
+   ]
+  },
+  {
+   "id": "engine_heads",
+   "name": "Cylinder heads",
+   "category": "engine",
+   "explode": [
+    0,
+    17,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Close the tops of the cylinders and hold the valves.",
+   "how": "Camshafts open the valves to let air in and exhaust out.",
+   "location": "On top of the two cylinder banks.",
+   "interacts": [
+    "engine_block",
+    "engine_intake",
+    "engine_exhaust_manifolds"
+   ],
+   "accuracy": "The valve layout is from our engine model data; the covers shown are simplified.",
+   "specs": [
+    [
+     "Valve gear",
+     "DOHC, 24 valves, with VVT-i"
+    ]
+   ]
+  },
+  {
+   "id": "engine_intake",
+   "name": "Air intake manifold",
+   "category": "engine",
+   "explode": [
+    0,
+    21,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Shares incoming air between the six cylinders.",
+   "how": "Air enters through an electronic throttle into a chamber that feeds each cylinder.",
+   "location": "On top of the engine, between the heads.",
+   "interacts": [
+    "engine_heads",
+    "air_box",
+    "engine_cover"
+   ],
+   "accuracy": "The details come from our engine model data and the shape is simplified.",
+   "specs": [
+    [
+     "Throttle bore",
+     "70 mm"
+    ]
+   ]
+  },
+  {
+   "id": "engine_cover",
+   "name": "Engine top cover",
+   "category": "engine",
+   "explode": [
+    0,
+    25,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Tidies the top of the engine and covers the intake area.",
+   "how": "A removable cosmetic cover.",
+   "location": "On top of the engine.",
+   "interacts": [
+    "engine_intake"
+   ],
+   "accuracy": "It is a simplified copy of the cover in our engine model."
+  },
+  {
+   "id": "engine_exhaust_manifolds",
+   "name": "Exhaust manifolds",
+   "category": "engine",
+   "explode": [
+    0,
+    15,
+    -1
+   ],
+   "confidence": "approximate",
+   "purpose": "Collect hot gas from each side of the engine.",
+   "how": "Short pipes join into outlets that feed the exhaust system.",
+   "location": "On the outer face of each cylinder head.",
+   "interacts": [
+    "engine_heads",
+    "exhaust_front"
+   ],
+   "accuracy": "The routing is simplified from our engine model.",
+   "specs": [
+    [
+     "Material",
+     "Stainless steel"
+    ]
+   ]
+  },
+  {
+   "id": "engine_sump",
+   "name": "Oil sump",
+   "category": "engine",
+   "explode": [
+    0,
+    9,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Holds the engine's oil.",
+   "how": "Oil drains down into it and is pumped back round the engine.",
+   "location": "At the bottom of the engine.",
+   "interacts": [
+    "engine_block",
+    "guard_engine"
+   ],
+   "accuracy": "The shape is simplified, and oil capacity is not stated for the Japanese car."
+  },
+  {
+   "id": "engine_timing_cover",
+   "name": "Timing chain cover",
+   "category": "engine",
+   "explode": [
+    0,
+    13,
+    7
+   ],
+   "confidence": "approximate",
+   "purpose": "Encloses the chains that keep the valves in step with the pistons.",
+   "how": "It seals oil in and also carries the water pump.",
+   "location": "On the front of the engine.",
+   "interacts": [
+    "engine_block",
+    "engine_heads",
+    "engine_front_drive"
+   ],
+   "accuracy": "The arrangement follows our engine model data, partly from secondary sources."
+  },
+  {
+   "id": "engine_front_drive",
+   "name": "Front pulleys and belt",
+   "category": "engine",
+   "explode": [
+    0,
+    13,
+    11
+   ],
+   "confidence": "approximate",
+   "purpose": "Drives engine accessories from the crankshaft.",
+   "how": "One ribbed belt turns several pulleys while the engine runs.",
+   "location": "Across the front of the engine.",
+   "interacts": [
+    "engine_ancillaries",
+    "engine_timing_cover",
+    "radiator"
+   ],
+   "accuracy": "The belt type is from our engine model data; pulley positions are simplified.",
+   "specs": [
+    [
+     "Belt",
+     "Single serpentine V-ribbed"
+    ]
+   ]
+  },
+  {
+   "id": "engine_ancillaries",
+   "name": "Engine accessories",
+   "category": "engine",
+   "explode": [
+    0,
+    10,
+    9
+   ],
+   "confidence": "approximate",
+   "purpose": "Provide electrical charging, air conditioning and steering help.",
+   "how": "The alternator, compressor and steering pump are driven by the front belt.",
+   "location": "Around the lower front of the engine.",
+   "interacts": [
+    "engine_front_drive",
+    "battery",
+    "ps_reservoir"
+   ],
+   "accuracy": "These are simplified shapes based on our engine model."
+  },
+  {
+   "id": "engine_hoses_wiring",
+   "name": "Engine hoses and wiring",
+   "category": "engine",
+   "explode": [
+    0,
+    34,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Carry coolant, vapour, power and signals around the engine.",
+   "how": "Hoses carry fluids and gases while wires link sensors to the engine computer.",
+   "location": "Around and over the engine.",
+   "interacts": [
+    "radiator",
+    "engine_bay_wiring",
+    "coolant_reservoir"
+   ],
+   "accuracy": "Routes are heavily simplified and should not be used to trace faults."
+  },
+  {
+   "id": "radiator",
+   "name": "Radiator and cooling fan surround",
+   "category": "bay",
+   "explode": [
+    0,
+    3,
+    9
+   ],
+   "confidence": "approximate",
+   "purpose": "Sheds engine heat to the air.",
+   "how": "Hot coolant passes through thin fins that air cools.",
+   "location": "At the front, behind the grille.",
+   "interacts": [
+    "grille",
+    "engine_hoses_wiring",
+    "coolant_reservoir",
+    "engine_front_drive"
+   ],
+   "accuracy": "The size and hose runs are estimated from engine bay photos."
+  },
+  {
+   "id": "battery",
+   "name": "Battery",
+   "category": "bay",
+   "explode": [
+    11,
+    15,
+    8
+   ],
+   "confidence": "approximate",
+   "purpose": "Powers the starter and electrics when the engine is off.",
+   "how": "It stores electricity and is recharged by the alternator.",
+   "location": "In the left (passenger side) of the engine bay.",
+   "interacts": [
+    "fuse_box",
+    "engine_ancillaries",
+    "engine_bay_wiring"
+   ],
+   "accuracy": "Position is judged from photos; battery type and size are not stated."
+  },
+  {
+   "id": "air_box",
+   "name": "Air filter box",
+   "category": "bay",
+   "explode": [
+    -11,
+    13,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Cleans the air going into the engine.",
+   "how": "Air passes through a filter before reaching the throttle.",
+   "location": "In the right (driver's side) of the engine bay.",
+   "interacts": [
+    "engine_intake",
+    "snorkel"
+   ],
+   "accuracy": "The box and duct shapes are estimated from photos."
+  },
+  {
+   "id": "coolant_reservoir",
+   "name": "Coolant reservoir",
+   "category": "bay",
+   "explode": [
+    -7,
+    13,
+    13
+   ],
+   "confidence": "approximate",
+   "purpose": "Holds spare engine coolant.",
+   "how": "Coolant expands into it when hot and returns as it cools.",
+   "location": "Near the radiator.",
+   "interacts": [
+    "radiator",
+    "engine_hoses_wiring"
+   ],
+   "accuracy": "Its position and shape are estimated from photos."
+  },
+  {
+   "id": "washer_bottle",
+   "name": "Washer fluid bottle",
+   "category": "bay",
+   "explode": [
+    -13,
+    9,
+    6
+   ],
+   "confidence": "approximate",
+   "purpose": "Stores windscreen washer fluid.",
+   "how": "A small pump sends fluid to the jets.",
+   "location": "At the right side of the engine bay.",
+   "interacts": [
+    "washer_nozzles"
+   ],
+   "accuracy": "Its shape and capacity are estimated, so no capacity is given."
+  },
+  {
+   "id": "ps_reservoir",
+   "name": "Power steering fluid reservoir",
+   "category": "bay",
+   "explode": [
+    -10,
+    8,
+    10
+   ],
+   "confidence": "approximate",
+   "purpose": "Holds fluid for the steering assistance.",
+   "how": "Fluid flows to the pump, which helps move the steering.",
+   "location": "In the right front part of the engine bay.",
+   "interacts": [
+    "engine_ancillaries",
+    "steering_rack"
+   ],
+   "accuracy": "Its position is estimated from photos."
+  },
+  {
+   "id": "brake_booster",
+   "name": "Brake booster and fluid tank",
+   "category": "bay",
+   "explode": [
+    -9,
+    20,
+    1
+   ],
+   "confidence": "approximate",
+   "purpose": "Reduces the effort needed to brake.",
+   "how": "It multiplies pedal force and pushes brake fluid to the wheels.",
+   "location": "On the bulkhead, on the driver's side.",
+   "interacts": [
+    "pedals",
+    "brake_lines",
+    "firewall"
+   ],
+   "accuracy": "The right-hand-drive position is judged from a photo and its shape is simplified."
+  },
+  {
+   "id": "fuse_box",
+   "name": "Fuse and relay box",
+   "category": "bay",
+   "explode": [
+    13,
+    12,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Protects electrical circuits.",
+   "how": "A fuse breaks the circuit if too much current flows; relays switch larger loads.",
+   "location": "In the left side of the engine bay.",
+   "interacts": [
+    "battery",
+    "engine_bay_wiring"
+   ],
+   "accuracy": "The box is represented from photos and individual fuses are not mapped."
+  },
+  {
+   "id": "inner_wings",
+   "name": "Inner wings",
+   "category": "bay",
+   "explode": [
+    0,
+    3,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Form the sides of the engine bay and shield it from the wheels.",
+   "how": "Fixed painted panels that items are mounted to.",
+   "location": "Either side of the engine.",
+   "interacts": [
+    "front_wing_l",
+    "front_wing_r",
+    "firewall",
+    "battery",
+    "air_box"
+   ],
+   "accuracy": "The shapes are simplified from engine bay photos."
+  },
+  {
+   "id": "firewall",
+   "name": "Engine bulkhead",
+   "category": "bay",
+   "explode": [
+    0,
+    9,
+    3
+   ],
+   "confidence": "approximate",
+   "purpose": "Separates the engine bay from the cabin, holding back heat and noise.",
+   "how": "A steel wall with openings for controls, pipes and wires.",
+   "location": "Behind the engine.",
+   "interacts": [
+    "dashboard",
+    "brake_booster",
+    "body_inner",
+    "inner_wings"
+   ],
+   "accuracy": "The shape is simplified and its openings are estimated."
+  },
+  {
+   "id": "engine_bay_wiring",
+   "name": "Engine bay wiring",
+   "category": "bay",
+   "explode": [
+    0,
+    27,
+    6
+   ],
+   "confidence": "approximate",
+   "purpose": "Carries electricity between the battery, fuses and equipment.",
+   "how": "Bundled wires in protective sleeves run around the bay.",
+   "location": "Around the edges of the engine bay.",
+   "interacts": [
+    "battery",
+    "fuse_box",
+    "engine_hoses_wiring"
+   ],
+   "accuracy": "Routes are illustrative and not a wiring diagram."
+  },
+  {
+   "id": "bonnet_inner",
+   "name": "Bonnet inner panel",
+   "category": "bay",
+   "explode": [
+    0,
+    39,
+    9
+   ],
+   "confidence": "approximate",
+   "purpose": "Stiffens the bonnet.",
+   "how": "A ribbed panel joined under the outer skin, moving with it.",
+   "location": "On the underside of the bonnet.",
+   "interacts": [
+    "bonnet",
+    "bonnet_struts"
+   ],
+   "accuracy": "The rib pattern is estimated from photos."
+  },
+  {
+   "id": "bonnet_struts",
+   "name": "Bonnet gas struts",
+   "category": "bay",
+   "explode": [
+    0,
+    34,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Hold the open bonnet up.",
+   "how": "Compressed gas pushes each strut longer as the bonnet lifts.",
+   "location": "At the left and right sides of the engine bay.",
+   "interacts": [
+    "bonnet",
+    "bonnet_inner"
+   ],
+   "accuracy": "Both struts appear in a parts listing; their mounting points are estimated."
+  },
+  {
+   "id": "gearbox",
+   "name": "Automatic gearbox",
+   "category": "drivetrain",
+   "explode": [
+    0,
+    -14,
+    4
+   ],
+   "confidence": "approximate",
+   "purpose": "Matches engine speed to road speed.",
+   "how": "Changes between five forward gears by itself, plus reverse.",
+   "location": "Behind the engine.",
+   "interacts": [
+    "engine_block",
+    "transfer_case",
+    "gear_lever"
+   ],
+   "accuracy": "The type comes from a secondary source and the casing shape is simplified.",
+   "specs": [
+    [
+     "Type",
+     "A750F 5-speed automatic"
+    ]
+   ]
+  },
+  {
+   "id": "transfer_case",
+   "name": "Transfer case",
+   "category": "drivetrain",
+   "explode": [
+    0,
+    -14,
+    -1
+   ],
+   "confidence": "approximate",
+   "purpose": "Splits drive between the front and rear wheels and provides low range.",
+   "how": "Normally drives the rear; the driver can engage the front and select low gearing.",
+   "location": "Behind the gearbox.",
+   "interacts": [
+    "gearbox",
+    "propshaft_front",
+    "propshaft_rear",
+    "transfer_lever",
+    "guard_transfer"
+   ],
+   "accuracy": "The model code and ratio come from a secondary source; the casing is simplified.",
+   "specs": [
+    [
+     "Type",
+     "VF2A 2-speed part-time"
+    ],
+    [
+     "Low range ratio",
+     "2.566"
+    ]
+   ]
+  },
+  {
+   "id": "propshaft_front",
+   "name": "Front drive shaft to axle",
+   "category": "drivetrain",
+   "explode": [
+    6,
+    -18,
+    4
+   ],
+   "confidence": "approximate",
+   "purpose": "Carries power forward to the front differential.",
+   "how": "A spinning shaft with flexible joints at its ends.",
+   "location": "Between the transfer case and front differential.",
+   "interacts": [
+    "transfer_case",
+    "front_diff"
+   ],
+   "accuracy": "The layout follows from four-wheel drive, but its offset and length are estimated."
+  },
+  {
+   "id": "propshaft_rear",
+   "name": "Rear drive shaft to axle",
+   "category": "drivetrain",
+   "explode": [
+    0,
+    -17,
+    -4
+   ],
+   "confidence": "approximate",
+   "purpose": "Carries power back to the rear axle.",
+   "how": "A spinning shaft with joints that let the axle move up and down.",
+   "location": "Between the transfer case and rear axle.",
+   "interacts": [
+    "transfer_case",
+    "rear_axle"
+   ],
+   "accuracy": "Its position and length are estimated."
+  },
+  {
+   "id": "front_diff",
+   "name": "Front differential",
+   "category": "drivetrain",
+   "explode": [
+    0,
+    -18,
+    7
+   ],
+   "confidence": "approximate",
+   "purpose": "Shares drive between the two front wheels.",
+   "how": "Gears let the wheels turn at different speeds in corners.",
+   "location": "Between the front wheels, low down.",
+   "interacts": [
+    "propshaft_front",
+    "front_driveshaft_l",
+    "front_driveshaft_r"
+   ],
+   "accuracy": "The gear size comes from a secondary source and the casing is simplified.",
+   "specs": [
+    [
+     "Ring gear",
+     "8 inch"
+    ]
+   ]
+  },
+  {
+   "id": "front_driveshaft_l",
+   "name": "Front half shaft, left (passenger side)",
+   "category": "drivetrain",
+   "explode": [
+    9,
+    -18,
+    7
+   ],
+   "confidence": "approximate",
+   "purpose": "Sends drive from the differential to the left front wheel.",
+   "how": "Flexible joints let it keep turning as the wheel steers and bounces.",
+   "location": "Between the front differential and the left hub.",
+   "interacts": [
+    "front_diff",
+    "front_knuckle_l"
+   ],
+   "accuracy": "The joint positions and thickness are estimated."
+  },
+  {
+   "id": "front_driveshaft_r",
+   "name": "Front half shaft, right (driver's side)",
+   "category": "drivetrain",
+   "explode": [
+    -9,
+    -18,
+    7
+   ],
+   "confidence": "approximate",
+   "purpose": "Sends drive from the differential to the right front wheel.",
+   "how": "Flexible joints let it keep turning as the wheel steers and bounces.",
+   "location": "Between the front differential and the right hub.",
+   "interacts": [
+    "front_diff",
+    "front_knuckle_r"
+   ],
+   "accuracy": "The joint positions and thickness are estimated."
+  },
+  {
+   "id": "front_upper_arm_l",
+   "name": "Front upper wishbone, left (passenger side)",
+   "category": "suspension",
+   "explode": [
+    9,
+    -10,
+    8
+   ],
+   "confidence": "verified",
+   "purpose": "Guides the top of the left front wheel.",
+   "how": "A pivoting arm lets the wheel rise and fall while holding its angle.",
+   "location": "Above the hub on the left side.",
+   "interacts": [
+    "front_knuckle_l",
+    "frame",
+    "front_coilover_l"
+   ],
+   "accuracy": "Toyota confirms double wishbones; the arm shape and pivot points are estimated."
+  },
+  {
+   "id": "front_upper_arm_r",
+   "name": "Front upper wishbone, right (driver's side)",
+   "category": "suspension",
+   "explode": [
+    -9,
+    -10,
+    8
+   ],
+   "confidence": "verified",
+   "purpose": "Guides the top of the right front wheel.",
+   "how": "A pivoting arm lets the wheel rise and fall while holding its angle.",
+   "location": "Above the hub on the right side.",
+   "interacts": [
+    "front_knuckle_r",
+    "frame",
+    "front_coilover_r"
+   ],
+   "accuracy": "Toyota confirms double wishbones; the arm shape and pivot points are estimated."
+  },
+  {
+   "id": "front_lower_arm_l",
+   "name": "Front lower wishbone, left (passenger side)",
+   "category": "suspension",
+   "explode": [
+    9,
+    -19,
+    8
+   ],
+   "confidence": "verified",
+   "purpose": "Carries the lower part of the left front suspension.",
+   "how": "A wide arm pivots on the frame and supports the spring unit.",
+   "location": "Below the hub on the left side.",
+   "interacts": [
+    "front_knuckle_l",
+    "frame",
+    "front_coilover_l",
+    "front_antiroll_bar"
+   ],
+   "accuracy": "Toyota confirms double wishbones; the arm shape and pivot points are estimated."
+  },
+  {
+   "id": "front_lower_arm_r",
+   "name": "Front lower wishbone, right (driver's side)",
+   "category": "suspension",
+   "explode": [
+    -9,
+    -19,
+    8
+   ],
+   "confidence": "verified",
+   "purpose": "Carries the lower part of the right front suspension.",
+   "how": "A wide arm pivots on the frame and supports the spring unit.",
+   "location": "Below the hub on the right side.",
+   "interacts": [
+    "front_knuckle_r",
+    "frame",
+    "front_coilover_r",
+    "front_antiroll_bar"
+   ],
+   "accuracy": "Toyota confirms double wishbones; the arm shape and pivot points are estimated."
+  },
+  {
+   "id": "front_coilover_l",
+   "name": "Front spring and damper, left (passenger side)",
+   "category": "suspension",
+   "explode": [
+    11,
+    -4,
+    8
+   ],
+   "confidence": "approximate",
+   "purpose": "Supports the left front corner and calms bouncing.",
+   "how": "The coil takes the weight while the damper inside slows its movement.",
+   "location": "Between the frame and left lower arm.",
+   "interacts": [
+    "front_lower_arm_l",
+    "frame"
+   ],
+   "accuracy": "The coil-over layout is assumed and its size is estimated."
+  },
+  {
+   "id": "front_coilover_r",
+   "name": "Front spring and damper, right (driver's side)",
+   "category": "suspension",
+   "explode": [
+    -11,
+    -4,
+    8
+   ],
+   "confidence": "approximate",
+   "purpose": "Supports the right front corner and calms bouncing.",
+   "how": "The coil takes the weight while the damper inside slows its movement.",
+   "location": "Between the frame and right lower arm.",
+   "interacts": [
+    "front_lower_arm_r",
+    "frame"
+   ],
+   "accuracy": "The coil-over layout is assumed and its size is estimated."
+  },
+  {
+   "id": "front_knuckle_l",
+   "name": "Front hub and brake, left (passenger side)",
+   "category": "suspension",
+   "explode": [
+    14,
+    -13,
+    8
+   ],
+   "confidence": "approximate",
+   "purpose": "Holds the left front wheel and lets it steer and stop.",
+   "how": "It pivots between the wishbones; pads squeeze a ventilated disc to brake.",
+   "location": "Behind the left front wheel.",
+   "interacts": [
+    "front_upper_arm_l",
+    "front_lower_arm_l",
+    "front_tie_rod_l",
+    "front_driveshaft_l",
+    "brake_lines"
+   ],
+   "accuracy": "The disc size is Toyota's US figure; the knuckle and caliper shapes are estimated.",
+   "specs": [
+    [
+     "Disc (US figure)",
+     "About 320 mm, ventilated"
+    ]
+   ]
+  },
+  {
+   "id": "front_knuckle_r",
+   "name": "Front hub and brake, right (driver's side)",
+   "category": "suspension",
+   "explode": [
+    -14,
+    -13,
+    8
+   ],
+   "confidence": "approximate",
+   "purpose": "Holds the right front wheel and lets it steer and stop.",
+   "how": "It pivots between the wishbones; pads squeeze a ventilated disc to brake.",
+   "location": "Behind the right front wheel.",
+   "interacts": [
+    "front_upper_arm_r",
+    "front_lower_arm_r",
+    "front_tie_rod_r",
+    "front_driveshaft_r",
+    "brake_lines"
+   ],
+   "accuracy": "The disc size is Toyota's US figure; the knuckle and caliper shapes are estimated.",
+   "specs": [
+    [
+     "Disc (US figure)",
+     "About 320 mm, ventilated"
+    ]
+   ]
+  },
+  {
+   "id": "front_tie_rod_l",
+   "name": "Steering tie rod, left (passenger side)",
+   "category": "suspension",
+   "explode": [
+    11,
+    -12,
+    15
+   ],
+   "confidence": "approximate",
+   "purpose": "Turns the left front wheel when you steer.",
+   "how": "The rack pushes or pulls this rod, which swivels the hub.",
+   "location": "Between the steering rack and left hub.",
+   "interacts": [
+    "steering_rack",
+    "front_knuckle_l"
+   ],
+   "accuracy": "Its position and thickness are estimated."
+  },
+  {
+   "id": "front_tie_rod_r",
+   "name": "Steering tie rod, right (driver's side)",
+   "category": "suspension",
+   "explode": [
+    -11,
+    -12,
+    15
+   ],
+   "confidence": "approximate",
+   "purpose": "Turns the right front wheel when you steer.",
+   "how": "The rack pushes or pulls this rod, which swivels the hub.",
+   "location": "Between the steering rack and right hub.",
+   "interacts": [
+    "steering_rack",
+    "front_knuckle_r"
+   ],
+   "accuracy": "Its position and thickness are estimated."
+  },
+  {
+   "id": "steering_rack",
+   "name": "Steering rack",
+   "category": "suspension",
+   "explode": [
+    0,
+    -12,
+    15
+   ],
+   "confidence": "approximate",
+   "purpose": "Turns steering wheel movement into wheel steering.",
+   "how": "A gear slides a bar sideways, with power assistance.",
+   "location": "Across the frame near the front wheels.",
+   "interacts": [
+    "steering_column",
+    "front_tie_rod_l",
+    "front_tie_rod_r",
+    "ps_reservoir"
+   ],
+   "accuracy": "Toyota specifications give rack and pinion steering; position and shape are estimated.",
+   "specs": [
+    [
+     "Type",
+     "Rack and pinion, power assisted"
+    ],
+    [
+     "Minimum turning radius",
+     "6.2 m"
+    ]
+   ]
+  },
+  {
+   "id": "front_antiroll_bar",
+   "name": "Front anti-roll bar",
+   "category": "suspension",
+   "explode": [
+    0,
+    -24,
+    13
+   ],
+   "confidence": "approximate",
+   "purpose": "Reduces body lean in corners.",
+   "how": "A sprung bar links both sides and resists one dropping alone.",
+   "location": "Across the front suspension.",
+   "interacts": [
+    "front_lower_arm_l",
+    "front_lower_arm_r",
+    "frame"
+   ],
+   "accuracy": "The bar is in the project specification; its route is estimated."
+  },
+  {
+   "id": "rear_axle",
+   "name": "Rear axle, differential and brakes",
+   "category": "suspension",
+   "explode": [
+    0,
+    -18,
+    -5
+   ],
+   "confidence": "verified",
+   "purpose": "Carries the rear wheels and shares drive between them.",
+   "how": "One solid beam holds both wheels, with a differential in the middle and a disc at each end.",
+   "location": "Between the rear wheels.",
+   "interacts": [
+    "propshaft_rear",
+    "rear_lower_link_l",
+    "rear_lower_link_r",
+    "rear_spring_l",
+    "rear_spring_r",
+    "rear_lateral_rod",
+    "brake_lines"
+   ],
+   "accuracy": "Toyota confirms the solid axle and US disc size; the casing shape is estimated.",
+   "specs": [
+    [
+     "Disc (US figure)",
+     "About 312 mm, ventilated"
+    ]
+   ]
+  },
+  {
+   "id": "rear_spring_l",
+   "name": "Rear coil spring, left (passenger side)",
+   "category": "suspension",
+   "explode": [
+    5,
+    -8,
+    -9
+   ],
+   "confidence": "verified",
+   "purpose": "Holds up the left rear of the vehicle.",
+   "how": "The coil squashes over bumps and pushes back.",
+   "location": "Between the frame and axle on the left.",
+   "interacts": [
+    "rear_axle",
+    "frame",
+    "rear_damper_l"
+   ],
+   "accuracy": "Toyota confirms coil springs; their size is estimated."
+  },
+  {
+   "id": "rear_spring_r",
+   "name": "Rear coil spring, right (driver's side)",
+   "category": "suspension",
+   "explode": [
+    -5,
+    -8,
+    -9
+   ],
+   "confidence": "verified",
+   "purpose": "Holds up the right rear of the vehicle.",
+   "how": "The coil squashes over bumps and pushes back.",
+   "location": "Between the frame and axle on the right.",
+   "interacts": [
+    "rear_axle",
+    "frame",
+    "rear_damper_r"
+   ],
+   "accuracy": "Toyota confirms coil springs; their size is estimated."
+  },
+  {
+   "id": "rear_damper_l",
+   "name": "Rear shock absorber, left (passenger side)",
+   "category": "suspension",
+   "explode": [
+    10,
+    -10,
+    -10
+   ],
+   "confidence": "verified",
+   "purpose": "Stops the left rear spring bouncing on and on.",
+   "how": "A tube resists movement as it lengthens and shortens.",
+   "location": "Beside the left rear spring.",
+   "interacts": [
+    "rear_axle",
+    "frame",
+    "rear_spring_l"
+   ],
+   "accuracy": "Toyota confirms tubular dampers; the internal type and our dimensions are estimated."
+  },
+  {
+   "id": "rear_damper_r",
+   "name": "Rear shock absorber, right (driver's side)",
+   "category": "suspension",
+   "explode": [
+    -10,
+    -10,
+    -10
+   ],
+   "confidence": "verified",
+   "purpose": "Stops the right rear spring bouncing on and on.",
+   "how": "A tube resists movement as it lengthens and shortens.",
+   "location": "Beside the right rear spring.",
+   "interacts": [
+    "rear_axle",
+    "frame",
+    "rear_spring_r"
+   ],
+   "accuracy": "Toyota confirms tubular dampers; the internal type and our dimensions are estimated."
+  },
+  {
+   "id": "rear_upper_link_l",
+   "name": "Rear upper link, left (passenger side)",
+   "category": "suspension",
+   "explode": [
+    5,
+    -12,
+    2
+   ],
+   "confidence": "verified",
+   "purpose": "Keeps the rear axle from twisting.",
+   "how": "A rod with rubber bushes joins the axle to the frame.",
+   "location": "Above the axle on the left, running forward.",
+   "interacts": [
+    "rear_axle",
+    "frame"
+   ],
+   "accuracy": "Toyota confirms a four-link rear end; mounting points are estimated."
+  },
+  {
+   "id": "rear_upper_link_r",
+   "name": "Rear upper link, right (driver's side)",
+   "category": "suspension",
+   "explode": [
+    -5,
+    -12,
+    2
+   ],
+   "confidence": "verified",
+   "purpose": "Keeps the rear axle from twisting.",
+   "how": "A rod with rubber bushes joins the axle to the frame.",
+   "location": "Above the axle on the right, running forward.",
+   "interacts": [
+    "rear_axle",
+    "frame"
+   ],
+   "accuracy": "Toyota confirms a four-link rear end; mounting points are estimated."
+  },
+  {
+   "id": "rear_lower_link_l",
+   "name": "Rear lower link, left (passenger side)",
+   "category": "suspension",
+   "explode": [
+    9,
+    -23,
+    0
+   ],
+   "confidence": "verified",
+   "purpose": "Locates the rear axle fore and aft.",
+   "how": "It pivots at both ends so the axle can move up and down.",
+   "location": "Below the frame, ahead of the axle on the left.",
+   "interacts": [
+    "rear_axle",
+    "frame"
+   ],
+   "accuracy": "Toyota confirms a four-link rear end; mounting points are estimated."
+  },
+  {
+   "id": "rear_lower_link_r",
+   "name": "Rear lower link, right (driver's side)",
+   "category": "suspension",
+   "explode": [
+    -9,
+    -23,
+    0
+   ],
+   "confidence": "verified",
+   "purpose": "Locates the rear axle fore and aft.",
+   "how": "It pivots at both ends so the axle can move up and down.",
+   "location": "Below the frame, ahead of the axle on the right.",
+   "interacts": [
+    "rear_axle",
+    "frame"
+   ],
+   "accuracy": "Toyota confirms a four-link rear end; mounting points are estimated."
+  },
+  {
+   "id": "rear_lateral_rod",
+   "name": "Rear lateral rod",
+   "category": "suspension",
+   "explode": [
+    0,
+    -18,
+    -12
+   ],
+   "confidence": "verified",
+   "purpose": "Stops the rear axle moving from side to side.",
+   "how": "A rod runs crosswise from the frame to the axle.",
+   "location": "Behind the rear axle.",
+   "interacts": [
+    "rear_axle",
+    "frame"
+   ],
+   "accuracy": "Toyota confirms the lateral rod; its exact route is estimated."
+  },
+  {
+   "id": "rear_antiroll_bar",
+   "name": "Rear anti-roll bar",
+   "category": "suspension",
+   "explode": [
+    0,
+    -27,
+    -6
+   ],
+   "confidence": "verified",
+   "purpose": "Reduces body lean in corners.",
+   "how": "A bar twists to resist one rear wheel moving differently from the other.",
+   "location": "Across the rear axle.",
+   "interacts": [
+    "rear_axle",
+    "frame"
+   ],
+   "accuracy": "Toyota confirms a rear anti-roll bar; its route is estimated."
+  },
+  {
+   "id": "brake_lines",
+   "name": "Brake pipes",
+   "category": "suspension",
+   "explode": [
+    0,
+    -33,
+    0
+   ],
+   "confidence": "approximate",
+   "purpose": "Carry brake fluid to all four wheels.",
+   "how": "Pressing the pedal raises fluid pressure, which clamps the pads on the discs.",
+   "location": "Running along the frame.",
+   "interacts": [
+    "brake_booster",
+    "front_knuckle_l",
+    "front_knuckle_r",
+    "rear_axle",
+    "frame"
+   ],
+   "accuracy": "The routing is illustrative and estimated."
+  },
+  {
+   "id": "frame",
+   "name": "Ladder frame",
+   "category": "frame",
+   "explode": [
+    0,
+    -8,
+    0
+   ],
+   "confidence": "verified",
+   "purpose": "The strong backbone that carries the body, engine and suspension.",
+   "how": "Two boxed steel rails joined by crossmembers, with the body mounted on top.",
+   "location": "Under the whole vehicle.",
+   "interacts": [
+    "body_inner",
+    "engine_block",
+    "rear_axle",
+    "front_lower_arm_l",
+    "front_lower_arm_r"
+   ],
+   "accuracy": "Toyota confirms the boxed ladder frame; the rail shape and brackets are estimated.",
+   "specs": [
+    [
+     "Type",
+     "Boxed steel ladder frame"
+    ]
+   ]
+  },
+  {
+   "id": "fuel_tank",
+   "name": "Fuel tank",
+   "category": "frame",
+   "explode": [
+    10,
+    -20,
+    -4
+   ],
+   "confidence": "approximate",
+   "purpose": "Stores petrol for the engine.",
+   "how": "A pump inside sends fuel forward to the engine.",
+   "location": "Along the frame, ahead of the rear axle.",
+   "interacts": [
+    "fuel_flap",
+    "guard_fuel_tank",
+    "engine_block"
+   ],
+   "accuracy": "The 72 litre capacity is in the project specification; position and shape are estimated.",
+   "specs": [
+    [
+     "Capacity",
+     "72 L"
+    ]
+   ]
+  },
+  {
+   "id": "exhaust_front",
+   "name": "Front exhaust pipes",
+   "category": "frame",
+   "explode": [
+    -6,
+    -24,
+    4
+   ],
+   "confidence": "approximate",
+   "purpose": "Carry exhaust gas back from the engine and clean it.",
+   "how": "Gas from both sides passes through converters and joins one pipe.",
+   "location": "Under the engine and gearbox.",
+   "interacts": [
+    "engine_exhaust_manifolds",
+    "exhaust_rear"
+   ],
+   "accuracy": "The pipe layout is estimated from underside photos."
+  },
+  {
+   "id": "exhaust_rear",
+   "name": "Rear exhaust and silencer",
+   "category": "frame",
+   "explode": [
+    -12,
+    -17,
+    -8
+   ],
+   "confidence": "verified",
+   "purpose": "Quietens the exhaust and lets it out at the back.",
+   "how": "Gas passes through a silencer and leaves by a single tailpipe.",
+   "location": "Running to the right rear corner, under the bumper.",
+   "interacts": [
+    "exhaust_front",
+    "bumper_rear"
+   ],
+   "accuracy": "A photo confirms the single right-side outlet; the pipe run is estimated."
+  },
+  {
+   "id": "guard_engine",
+   "name": "Engine under-guard",
+   "category": "frame",
+   "explode": [
+    0,
+    -31,
+    8
+   ],
+   "confidence": "verified",
+   "purpose": "Protects the underside of the engine from rocks.",
+   "how": "A plate bolted under the front takes knocks first.",
+   "location": "Below the engine.",
+   "interacts": [
+    "engine_sump",
+    "frame",
+    "skid_front"
+   ],
+   "accuracy": "Toyota confirms an engine guard; its outline and holes are estimated."
+  },
+  {
+   "id": "guard_transfer",
+   "name": "Transfer case guard",
+   "category": "frame",
+   "explode": [
+    0,
+    -29,
+    0
+   ],
+   "confidence": "verified",
+   "purpose": "Protects the transfer case off-road.",
+   "how": "A plate under the casing lets obstacles slide past.",
+   "location": "Below the transfer case.",
+   "interacts": [
+    "transfer_case",
+    "frame"
+   ],
+   "accuracy": "Toyota confirms the guard; its shape is estimated."
+  },
+  {
+   "id": "guard_fuel_tank",
+   "name": "Fuel tank guard",
+   "category": "frame",
+   "explode": [
+    10,
+    -29,
+    -4
+   ],
+   "confidence": "verified",
+   "purpose": "Protects the fuel tank from stones and rocks.",
+   "how": "A plate or shield sits beneath the tank.",
+   "location": "Below the fuel tank.",
+   "interacts": [
+    "fuel_tank",
+    "frame"
+   ],
+   "accuracy": "Toyota confirms a tank guard; its shape and the tank position are estimated."
+  },
+  {
+   "id": "tow_hook_front",
+   "name": "Front towing hooks",
+   "category": "frame",
+   "explode": [
+    0,
+    -18,
+    20
+   ],
+   "confidence": "approximate",
+   "purpose": "Give a strong point for pulling the vehicle out when stuck.",
+   "how": "Fixed to the frame so the pull does not load the bodywork.",
+   "location": "At the front, low down.",
+   "interacts": [
+    "frame",
+    "bumper_front"
+   ],
+   "accuracy": "Their position and shape are judged from photos."
+  }
+ ]
+}

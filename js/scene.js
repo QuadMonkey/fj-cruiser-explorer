@@ -109,7 +109,7 @@ float grainHeight(vec3 p) { return vnoise(p)${weave ? ' + 0.3 * sin(p.x * 3.5) *
     float h0 = grainHeight(p);
     vec3 slope = vec3(grainHeight(p + vec3(e,0,0)) - h0, grainHeight(p + vec3(0,e,0)) - h0, grainHeight(p + vec3(0,0,e)) - h0) / e;
     slope = normalMatrix * slope * (gl_FrontFacing ? 1.0 : -1.0);
-    normal = normalize(normal - (slope - normal * dot(slope, normal)) * 0.3 * uGrain * fade);
+    normal = normalize(normal - (slope - normal * dot(slope, normal)) * 0.2 * uGrain * fade);
   }
 }`);
     }
@@ -139,7 +139,7 @@ function studioEnvironment(renderer) {
   panel(26, 0.8, 1.2, -1, 0.02, 0);
   panel(10, 7, 3, 0.6, 0.7, 1); // front key
   panel(12, 6, 2.6, -0.4, 0.6, -1); // rear key
-  panel(24, 24, 0.7, 0, -1, 0); // floor bounce, for the underside
+  panel(24, 24, 1.7, 0, -1, 0); // floor bounce, for the underside
   const pmrem = new THREE.PMREMGenerator(renderer);
   const texture = pmrem.fromScene(scene, 0.004).texture;
   pmrem.dispose();
@@ -319,15 +319,16 @@ export function createStage(container) {
   composer.addPass(new SMAAPass());
 
   let scale = 0;
-  const setQuality = (ratio, ao, width, height) => {
+  // pane: the size of one side when two builds are compared.
+  const setQuality = (ratio, ao, width, height, pane = { w: width, h: height }) => {
     scenePass.ao = ao;
-    const next = `${ratio}|${width}|${height}`;
+    const next = `${ratio}|${width}|${height}|${pane.w}|${pane.h}`;
     if (next === scale) return;
     scale = next;
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     composer.setPixelRatio(ratio);
-    composer.setSize(width, height);
+    composer.setSize(pane.w, pane.h);
   };
 
   return { renderer, scene, camera, composer, outline, setQuality };

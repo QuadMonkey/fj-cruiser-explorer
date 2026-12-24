@@ -8,6 +8,7 @@ import { createLabels } from './labels.js';
 import { createMotions } from './motions.js';
 import { createRide, tyreDiameter } from './ride.js';
 import { createCustomise } from './custom.js';
+import { createCompare } from './compare.js';
 import { createDirectory, createInfoPanel } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -250,7 +251,23 @@ async function run(stage, data, first) {
     return true;
   }
 
-  const motions = createMotions(data.config?.motions, byId, parts, reduced, () => { drawMotions(); labelsDirty = true; syncOpen(); requestRender(); }, ride);
+  // Exploded view: parts move along their `explode` vector, the outer panels first.
+  const OUTER = new Set(['body', 'doors', 'glass', 'lights', 'trim', 'accessories', 'wheels']);
+  const apart = { value: 0, goal: 0, follow: false };
+  let reach = 0;
+  function shift(part, i) {
+    const vector = part.data.explode;
+    if (!vector || !apart.value) return null;
+    const t = THREE.MathUtils.smoothstep(apart.value, OUTER.has(part.data.category) ? 0 : 0.4, OUTER.has(part.data.category) ? 0.6 : 1);
+    let [x, y, z] = vector;
+    if (/^(wheel|tyre)_/.test(part.data.id)) {
+      // one part, five copies: each leaves its own side, the spare backwards
+      if (i === 4) [x, z] = [0, -Math.abs(x)];
+      else x = Math.sign(HUBS[i][0]) * Math.abs(x);
+    }
+    return [x * t, y * t, z * t];
+  }
+  const motions = createMotions(data.config?.motions, byId, parts, reduced, () => { drawMotions(); labelsDirty = true; syncOpen(); requestRender(); }, ride, shift);
   const picker = createPicker(renderer, scene, camera, parts);
   const hidden = new Set();
   const ghost = new Set();
@@ -276,8 +293,11 @@ async function run(stage, data, first) {
   }
   // Screen space each side of the free viewing area is covered by interface.
   function insets() {
-    // On phones the customise panel is a bottom sheet, and the vehicle stays above it.
-    if (width <= 760) return { left: 0, right: 0, top: 70, bottom: customOpen() ? height - $('custom-panel').offsetTop : 90 };
+    // On phones the panels are bottom sheets, and the vehicle stays above them.
+    if (width <= 760) {
+      const sheet = customOpen() ? $('custom-panel') : $('info-panel').classList.contains('is-open') ? $('info-panel') : document.querySelector('.control-dock');
+      return { left: 0, right: 0, top: 70, bottom: height - sheet.offsetTop };
+    }
     const dir = $('directory'), panel = $('info-panel');
     return {
       left: dir.classList.contains('is-collapsed') ? 0 : dir.offsetWidth + 24,
@@ -287,6 +307,10 @@ async function run(stage, data, first) {
   }
   const customOpen = () => $('custom-panel').classList.contains('is-open');
   function freeTan(fill = 0.8) {
+    if (compare?.active) {
+      const [pane] = compare.panes(width, height), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / pane.h;
+      return { x: tan * pane.w * fill * 1.05, y: tan * (pane.h - 48) * fill };
+    }
     const i = insets(), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / height;
     // Side panels are left out here: the lens zoom in tick() makes room for them.
     return { x: tan * width * fill, y: tan * Math.max(200, height - i.top - i.bottom) * fill };
@@ -302,7 +326,8 @@ async function run(stage, data, first) {
     const r = new THREE.Vector3().crossVectors(up, d).normalize();
     const u = new THREE.Vector3().crossVectors(d, r);
     const points = [];
-    for (const part of parts) if (part.shown) for (const i of part.instances) points.push(...(i.moved ? i.hull.map((p) => p.clone().applyMatrix4(i.moved)) : i.hull));
+    if (compare?.active) points.push(...compare.points);
+    else for (const part of parts) if (part.shown) for (const i of part.instances) points.push(...(i.moved ? i.hull.map((p) => p.clone().applyMatrix4(i.moved)) : i.hull));
     if (!points.length) return { center: home.center.clone(), distance: fitDistance(home.radius), aspect: 1 };
     const center = new THREE.Box3().setFromPoints(points).getCenter(new THREE.Vector3());
     const limit = freeTan();
@@ -354,8 +379,23 @@ async function run(stage, data, first) {
     last = now;
     let busy = !inside && (controls.update(now) || controls.moving);
     if (motions.update(now)) busy = labelsDirty = true;
+    if (apart.value !== apart.goal) {
+      apart.value = reduced ? apart.goal : apart.value + THREE.MathUtils.clamp(apart.goal - apart.value, -dt * 1.2, dt * 1.2);
+      motions.apply();
+      if (apart.follow) {
+        const { direction, up } = controls.heading;
+        controls.cancelAnimation();
+        frameModel(direction, up, 0);
+      }
+      busy = labelsDirty = true;
+    }
 
-    const inset = insets();
+    const comparing = compare?.active;
+    const pane = comparing ? compare.panes(width, height)[0] : undefined;
+    const aspect = pane ? pane.w / pane.h : width / height;
+    if (camera.aspect !== aspect) { camera.aspect = aspect; camera.updateProjectionMatrix(); }
+
+    const inset = comparing ? { left: 0, right: 0, top: 0, bottom: 0 } : insets();
     for (const [axis, goal] of [['x', Math.round((inset.left - inset.right) / 2)], ['y', Math.round((inset.top - inset.bottom) / 2)]]) {
       if (goal === offset[axis]) continue;
       offset[axis] = reduced || Math.abs(goal - offset[axis]) < 1 ? goal : offset[axis] + (goal - offset[axis]) * (1 - Math.exp(-dt * 12));
@@ -363,7 +403,7 @@ async function run(stage, data, first) {
     }
     // Narrow the lens when open panels leave less width than the model needs at full height.
     const room = (free) => Math.min(1, free / (Math.max(200, height - inset.top - inset.bottom) * shape * 1.02));
-    const zoom = inside ? 1 : room(width - inset.left - inset.right) / room(width);
+    const zoom = inside || comparing ? 1 : room(width - inset.left - inset.right) / room(width);
     if (zoom !== camera.zoom) {
       camera.zoom = reduced || Math.abs(zoom - camera.zoom) < 0.002 ? zoom : camera.zoom + (zoom - camera.zoom) * (1 - Math.exp(-dt * 12));
       busy = labelsDirty = true;
@@ -378,18 +418,20 @@ async function run(stage, data, first) {
     } else {
       const distance = camera.position.distanceTo(controls.target);
       const span = home.radius;
-      camera.near = Math.max(0.5, distance - span * 2.5);
-      camera.far = distance + span * 3;
+      camera.near = Math.max(0.5, distance - span * 2.5 - apart.value * reach);
+      camera.far = distance + span * 3 + apart.value * reach;
     }
-    camera.setViewOffset(width, height, -offset.x, -offset.y, width, height);
+    if (comparing) camera.setViewOffset(pane.w, pane.h, 0, -20, pane.w, pane.h); // below the build list at the top of each side
+    else camera.setViewOffset(width, height, -offset.x, -offset.y, width, height);
 
     // Drop resolution and AO while moving if frames are slow; refine once still.
     if (busy && interval < 100) average += (interval - average) * 0.1;
     if (busy && average > 24) slow = true;
     const ratio = Math.min(devicePixelRatio || 1, 2);
-    stage.setQuality(busy && slow ? Math.min(ratio, 1) * 0.8 : ratio, !(busy && slow), width, height);
+    stage.setQuality(busy && slow ? Math.min(ratio, 1) * 0.8 : ratio, !(busy && slow), width, height, pane);
     renderer.info.reset();
-    composer.render();
+    if (comparing) compare.render(renderer, composer, width, height);
+    else composer.render();
     frames++;
 
     if (labelsOn && (labelsDirty || busy) && (now - labelsAt > 110 || !busy)) {
@@ -513,6 +555,7 @@ async function run(stage, data, first) {
   function select(id, { focus = false, reveal = false } = {}) {
     const part = id ? byId.get(id) : null;
     if (id && !part?.fitted) return false;
+    if (!part && $('info-panel').contains(document.activeElement)) canvas.focus({ preventScroll: true }); // the panel is about to go
     selected = part;
     revealed = reveal;
     autoGhost = new Set();
@@ -552,6 +595,7 @@ async function run(stage, data, first) {
     if (!inside) controls.moveTo(camera.position.clone(), controls.target.clone(), camera.up.clone(), 0); // stop any glide
     inside = { seat, yaw: Math.PI, pitch: -0.08 };
     scene.environmentIntensity = 1.9; // eyes adjust to the cabin
+    $('app').classList.add('is-inside');
     controls.enabled = false;
     camera.fov = width < height ? 85 : 62;
     camera.updateProjectionMatrix();
@@ -564,6 +608,7 @@ async function run(stage, data, first) {
     if (!inside) return;
     inside = null;
     scene.environmentIntensity = 1;
+    $('app').classList.remove('is-inside');
     controls.enabled = true;
     camera.fov = OUTSIDE_FOV;
     camera.position.copy(outsidePose.position);
@@ -657,7 +702,9 @@ async function run(stage, data, first) {
     const listed = parts.map((p) => p.fitted).join();
     if (wheels !== `${fitted.wheel} ${fitted.tyre}` && byId.has(state.wheel) && byId.has(state.tyre)) setWheels(state.wheel, state.tyre);
     fitParts();
+    motions.refit();
     motions.apply();
+    drawMotions();
     if (selected && !selected.fitted) select(null);
     measure();
     if (listed !== parts.map((p) => p.fitted).join()) directory = createDirectory(categories, parts, actions);
@@ -675,17 +722,70 @@ async function run(stage, data, first) {
     labelsDirty = true;
     requestRender();
   }
-  let custom = null;
+  let custom = null, compare = null;
+  function setExplode(goal, follow = true) {
+    if (follow) leaveInside();
+    apart.goal = THREE.MathUtils.clamp(goal, 0, 1);
+    apart.follow = follow;
+    $('explode-range').value = Math.round(apart.goal * 100);
+    requestRender();
+  }
+  function setCompare(open, a, b) {
+    if (open) {
+      select(null); setCustom(false); setLabels(false); setDirectory(false); leaveInside(); showAll();
+      setExplode(0, false);
+      apart.value = 0;
+      motions.apply();
+    }
+    $('app').classList.toggle('is-comparing', open);
+    for (const id of ['compare-panel', 'compare-a', 'compare-b']) $(id).hidden = !open;
+    controls.centreZoom = open;
+    setHover(null, null);
+    if (open) {
+      compare.open(a, b);
+      applyState(custom.state);
+      placePicks();
+      view('three-quarter', 0);
+      $('compare-a').focus({ preventScroll: true });
+    } else {
+      compare.close();
+      refresh();
+      view('three-quarter', 0);
+      $('compare-toggle').focus({ preventScroll: true });
+    }
+  }
+  function placePicks() {
+    compare.panes(width, height).forEach((pane, i) => {
+      const pick = $(i ? 'compare-b' : 'compare-a');
+      pick.style.left = `${pane.x + 12}px`;
+      pick.style.top = `${pane.y + 12}px`;
+    });
+  }
   function startCustomise() {
     custom = createCustomise(config, {
       box: $('custom-body'), apply: applyState, has: (id) => byId.has(id),
       say: (text) => { $('status').textContent = text; },
     });
-    $('custom-toggle').hidden = false;
+    compare = createCompare({
+      scene, parts, config, has: (id) => byId.has(id), show: applyState,
+      entries: () => [...config.presets.map((p) => ({ id: p.id, name: p.name, state: p.state })),
+        { id: 'current', name: 'Current build', state: custom.state },
+        ...custom.builds.map((b, i) => ({ id: `saved-${i}`, name: b.name, state: b.state }))],
+    });
+    $('custom-toggle').hidden = $('compare-toggle').hidden = false;
     applyState(custom.state);
   }
 
-  const reset = () => { select(null); showAll(); view('three-quarter'); };
+  const reset = () => {
+    select(null);
+    showAll();
+    // Frame the closed-up vehicle, then let the parts travel home while the camera does.
+    const was = apart.value;
+    if (was) { apart.value = 0; motions.apply(); }
+    view('three-quarter');
+    if (was) { apart.value = was; motions.apply(); }
+    setExplode(0, false);
+  };
 
   const actions = {
     choose(id) {
@@ -728,7 +828,19 @@ async function run(stage, data, first) {
     refresh();
   });
   $('show-all').addEventListener('click', showAll);
-  $('custom-toggle').addEventListener('click', () => setCustom(!customOpen()));
+  $('custom-toggle').addEventListener('click', () => {
+    setCustom(!customOpen());
+    if (customOpen()) $('custom-close').focus({ preventScroll: true });
+  });
+  $('compare-toggle').addEventListener('click', () => setCompare(true));
+  $('compare-close').addEventListener('click', () => setCompare(false));
+  $('compare-reset').addEventListener('click', () => view('three-quarter'));
+  for (const id of ['compare-a', 'compare-b']) $(id).addEventListener('change', () => {
+    compare.update();
+    applyState(custom.state);
+    requestRender();
+  });
+  $('explode-range').addEventListener('input', (e) => setExplode(e.target.value / 100));
   $('custom-close').addEventListener('click', () => { setCustom(false); $('custom-toggle').focus(); });
   $('action-open').addEventListener('click', () => { const m = openMotion(); if (m) motions.set(m.id, m.goal ? 0 : 1); });
   for (const seat of config.seats || []) $('view-select').add(new Option(seat.name, `inside-${seat.id}`));
@@ -778,22 +890,27 @@ async function run(stage, data, first) {
     press = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, moved: false } : null;
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (compare?.active) return;
     if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > (e.pointerType === 'touch' ? 10 : 5)) { press.moved = true; $('view-select').value = ''; }
     if (e.pointerType === 'mouse' && !e.buttons) { pointer = local(e); requestRender(); }
   });
   canvas.addEventListener('pointerup', (e) => {
-    if (press && !press.moved && e.isPrimary && e.button === 0) select(pickAt(local(e))?.data.id ?? null);
+    if (!compare?.active && press && !press.moved && e.isPrimary && e.button === 0) select(pickAt(local(e))?.data.id ?? null);
     press = null;
   });
   canvas.addEventListener('pointerleave', () => { pointer = null; setHover(null, null); });
   canvas.addEventListener('dblclick', (e) => {
-    const part = pickAt(local(e));
+    const part = !compare?.active && pickAt(local(e));
     if (part) select(part.data.id, { focus: true });
   });
 
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || $('help-dialog').open) return;
-    if (e.key === 'Escape') return void select(null);
+    if (e.key === 'Escape') {
+      if (compare?.active) return setCompare(false);
+      if (customOpen()) { setCustom(false); return $('custom-toggle').focus(); }
+      return void select(null);
+    }
     if (e.target.closest?.('input, select, textarea')) return;
     if (inside) {
       const looks = { ArrowLeft: () => look(0.1, 0), ArrowRight: () => look(-0.1, 0), ArrowUp: () => look(0, 0.1), ArrowDown: () => look(0, -0.1),
@@ -808,6 +925,7 @@ async function run(stage, data, first) {
       '+': () => controls.zoomBy(0.85), '=': () => controls.zoomBy(0.85), '-': () => controls.zoomBy(1.18),
       r: reset, R: reset,
     };
+    if (compare?.active) keys.r = keys.R = () => view('three-quarter');
     if (keys[e.key]) {
       e.preventDefault();
       if (!'rR'.includes(e.key)) touched = true;
@@ -823,6 +941,12 @@ async function run(stage, data, first) {
     labelsDirty = true;
     average = 16;
     slow = false;
+    $('app').style.setProperty('--dock', `${height - document.querySelector('.control-dock').offsetTop + 8 || 110}px`);
+    if (compare?.active) {
+      placePicks();
+      if (!touched) view('three-quarter', 0);
+      return requestRender();
+    }
     // Still on a preset view: fit it to the new shape.
     if (directory && !touched && VIEWS[$('view-select').value]) view($('view-select').value, 0);
     requestRender();
@@ -836,7 +960,7 @@ async function run(stage, data, first) {
   // ---- opening parts
   function drawMotions() {
     const box = $('open-list');
-    if (box.childElementCount !== motions.list().length) {
+    if ([...box.querySelectorAll('input')].map((i) => i.dataset.motion).join() !== motions.list().map((m) => m.id).join()) {
       box.replaceChildren(...motions.list().map((m) => {
         const label = document.createElement('label');
         const input = document.createElement('input');
@@ -861,6 +985,9 @@ async function run(stage, data, first) {
     motions.apply();
     drawMotions();
     measure();
+    const exploding = parts.filter((p) => p.data.explode);
+    reach = Math.max(0, ...exploding.map((p) => Math.hypot(...p.data.explode)));
+    $('explode-control').hidden = !exploding.length;
     controls.maxDistance = home.radius * 40;
     controls.minDistance = home.radius * 0.12;
     directory = createDirectory(categories, parts, actions);
@@ -892,6 +1019,38 @@ async function run(stage, data, first) {
     saveBuild: (name) => custom.save(name),
     importBuilds: (text) => custom.importText(text),
     customise: setCustom,
+    explode: (amount) => setExplode(amount),
+    compare: (open = true, a, b) => setCompare(open, a, b),
+    camera: () => [...camera.position.toArray(), ...camera.quaternion.toArray()].map((v) => Math.round(v * 1000) / 1000),
+    // Where every copy of every part is, for checking that the exploded view closes exactly.
+    placed: () => parts.flatMap((p) => p.instances.map((i) => i.object.matrix.elements.join())),
+    // Time for one full-quality frame while turning, ms: draws `count` frames and waits for the graphics card.
+    bench(count = 60) {
+      const gl = renderer.getContext(), pixel = new Uint8Array(4);
+      const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      const pane = compare?.active ? compare.panes(width, height)[0] : undefined;
+      stage.setQuality(Math.min(devicePixelRatio || 1, 2), true, width, height, pane);
+      const target = controls.target, from = camera.position.clone();
+      const draw = (k) => {
+        if (!inside) {
+          camera.position.copy(from).sub(target).applyAxisAngle(camera.up, k * 0.1).add(target);
+          camera.lookAt(target);
+        }
+        renderer.info.reset();
+        if (pane) compare.render(renderer, composer, width, height);
+        else composer.render();
+        wait();
+      };
+      draw(0);
+      const start = performance.now();
+      for (let k = 1; k <= count; k++) draw(k);
+      const ms = (performance.now() - start) / count;
+      const result = { ms: Math.round(ms * 10) / 10, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls };
+      camera.position.copy(from);
+      camera.lookAt(target);
+      requestRender();
+      return result;
+    },
     ride: () => ({ body: ride.body * 100, joints: ride.joints() }),
     // Height of each copy's moved origin, mm.
     lifted: (id) => byId.get(id).instances.map((i) => new THREE.Vector3().applyMatrix4(i.moved).y * 100),

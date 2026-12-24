@@ -121,6 +121,7 @@ export function createInfoPanel(categories, byId, actions) {
   return {
     showVehicle(vehicle) {
       panel.classList.add('is-vehicle');
+      $('info-engine').hidden = true;
       $('info-category').textContent = 'Vehicle';
       $('info-name').textContent = vehicle.name || 'Toyota FJ Cruiser Final Edition';
       specs(vehicle.specs);
@@ -131,6 +132,7 @@ export function createInfoPanel(categories, byId, actions) {
       if (!part) return;
       panel.classList.remove('is-vehicle');
       const d = part.data;
+      $('info-engine').hidden = !(part.file === 'engine_lite' || d.category === 'engine');
       $('info-category').textContent = categories.find((c) => c.id === d.category)?.name || d.category;
       $('info-name').textContent = d.name;
       const verified = d.confidence === 'verified';

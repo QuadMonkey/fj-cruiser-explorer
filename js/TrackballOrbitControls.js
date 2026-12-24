@@ -195,7 +195,7 @@ export class TrackballOrbitControls extends EventDispatcher {
       const midX = (points[0].x + points[1].x) / 2;
       const midY = (points[0].y + points[1].y) / 2;
       if (this._lastTouchDistance > 0) {
-        this._zoomAt(midX, midY, this._lastTouchDistance / distance);
+        this._zoomAt(this.centreZoom ? null : midX, midY, this._lastTouchDistance / distance);
         this._panBy(midX - this._lastTouchMid.x, midY - this._lastTouchMid.y);
       }
       this._lastTouchDistance = distance;
@@ -275,7 +275,7 @@ export class TrackballOrbitControls extends EventDispatcher {
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? this.element.clientHeight : 1;
     const delta = Math.max(-240, Math.min(240, event.deltaY * unit));
     const scale = Math.exp(delta * 0.0012 * this.zoomSpeed);
-    this._zoomAt(event.clientX, event.clientY, scale);
+    this._zoomAt(this.centreZoom ? null : event.clientX, event.clientY, scale);
     this._lastInteraction = performance.now();
     this.requestRender();
   }

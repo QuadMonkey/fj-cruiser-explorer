@@ -45,6 +45,29 @@ export function settle(config, input) {
   return { state, changed: [...new Set(changed)] };
 }
 
+// One build in words: what was chosen, and the heights that follow from it.
+export function summary(config, state, has) {
+  const tyre = byId(config.tyres, state.tyre);
+  const rise = (tyreDiameter(tyre.size) - config.numbers.factoryTyre) / 2;
+  const extra = Math.max(0, ...config.accessories.filter((a) => state.accessories.includes(a.id) && a.parts.every(has)).map((a) => a.height || 0));
+  const height = Math.round(config.numbers.height + state.lift + rise);
+  const name = (list, id) => byId(list, id)?.name;
+  const roof = state.roof === 'body' ? 'Same as body' : state.roof === 'white' ? 'White' : `Own colour ${state.roof}`;
+  return {
+    choices: [
+      ['Paint', name(config.paints, state.paint) || `Own colour ${state.paint}`], ['Roof', roof],
+      ['Wheels', name(config.wheels, state.wheel)], ['Tyres', tyre.size],
+      ['Suspension', config.lifts.find((l) => l.mm === state.lift).name], ['Window tint', name(config.tints, state.tint)],
+      ['Accessories', config.accessories.filter((a) => state.accessories.includes(a.id)).map((a) => a.name).join(', ') || 'None'],
+    ],
+    numbers: [
+      ['Height to the roof', `${height} mm`], ['With roof equipment, about', `${height + extra} mm`],
+      ['Ground clearance under rear axle', `${Math.round(config.numbers.clearance + rise)} mm`],
+      ['Body and frame raised', `${Math.round(state.lift + rise)} mm`], ['Tyre diameter', `${Math.round(tyreDiameter(tyre.size))} mm`],
+    ],
+  };
+}
+
 // A list of named builds from stored or imported text; throws a plain-English reason.
 export function readBuilds(config, text) {
   let data;
@@ -164,10 +187,8 @@ export function createCustomise(config, { box, apply, has, say }) {
     const rim = byId(config.wheels, state.wheel).rim;
     const tyre = byId(config.tyres, state.tyre);
     const diameter = tyreDiameter(tyre.size);
-    const rise = (diameter - config.numbers.factoryTyre) / 2;
     const items = config.accessories.filter((a) => a.parts.every(has));
-    const extra = Math.max(0, ...items.filter((a) => state.accessories.includes(a.id)).map((a) => a.height || 0));
-    const height = Math.round(config.numbers.height + state.lift + rise);
+    const { numbers } = summary(config, state, has);
     const fitting = config.tyres.filter((t) => Number(t.size.split('R')[1]) === rim);
     const roofKind = HEX.test(state.roof) ? 'custom' : state.roof;
     const current = custom ? state.paint : paint.hex;
@@ -198,10 +219,8 @@ export function createCustomise(config, { box, apply, has, say }) {
     box.replaceChildren(
       el('p', { id: 'custom-message', className: 'option-note', textContent: message, hidden: !message }),
       el('dl', { id: 'custom-numbers', className: 'numbers' },
-        ...[['Height to the roof', `${height} mm`], extra ? ['With roof equipment, about', `${height + extra} mm`] : null,
-          ['Ground clearance under rear axle', `${Math.round(config.numbers.clearance + rise)} mm`],
-          ['Body and frame raised', `${Math.round(state.lift + rise)} mm`], ['Tyre diameter', `${Math.round(diameter)} mm`]]
-          .filter(Boolean).map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v })))),
+        // the roof-equipment line only when there is some
+        ...numbers.filter(([, v], i) => i !== 1 || v !== numbers[0][1]).map(([k, v]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v })))),
       section('Paint', ...paintList, note('Your own colour (not a factory colour)'),
         picker('opt-paint-custom', custom ? `Custom ${state.paint}` : 'Choose a colour', current, (hex) => ({ paint: hex })),
         el('label', { className: 'option' }, el('span', { textContent: 'Roof' }), roof),
@@ -248,7 +267,8 @@ export function createCustomise(config, { box, apply, has, say }) {
         ), chooser),
     );
     // Rebuilding must not move a keyboard or screen-reader user.
-    if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
+    // A deleted build takes its button with it: fall back to the name box.
+    if (focused) (document.getElementById(focused) || document.getElementById('build-name'))?.focus({ preventScroll: true });
   }
 
   return { set, change, save, importText, render, get state() { return state; }, get builds() { return builds; } };

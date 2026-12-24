@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 const vec = ([x, y, z], scale = 1) => new THREE.Vector3(x, z, -y).multiplyScalar(scale);
 
-export function createMotions(list = [], byId, parts, reduced, changed, ride) {
+export function createMotions(list = [], byId, parts, reduced, changed, ride, shift) {
   const motions = new Map(list.map((m) => [m.id, { ...m, value: 0, goal: 0, at: vec(m.pivot, 0.01), dir: vec(m.axis).normalize() }]));
   const memberOf = new Map();
   const slotOf = new Map();
@@ -22,7 +22,8 @@ export function createMotions(list = [], byId, parts, reduced, changed, ride) {
     return m.parent ? matrix(motions.get(m.parent)).multiply(own) : own;
   }
 
-  // Place every part: its opening or steering movement, then the suspension height. Wheels move by hub (slot).
+  // Place every part: its opening or steering movement, then the suspension height, then the exploded offset.
+  // Wheels move by hub (slot).
   function apply() {
     for (const part of parts) {
       const whole = memberOf.get(part.data.id);
@@ -33,11 +34,17 @@ export function createMotions(list = [], byId, parts, reduced, changed, ride) {
         if (!instance.base) { object.updateMatrix(); instance.base = object.matrix.clone(); object.matrixAutoUpdate = false; }
         instance.moved = ride.matrix(part.data.id, i, (id) => (motions.has(id) ? matrix(motions.get(id)) : new THREE.Matrix4()));
         if (m) instance.moved.multiply(matrix(m));
+        const out = shift(part, i);
+        if (out) instance.moved.premultiply(new THREE.Matrix4().makeTranslation(...out));
         object.matrix.multiplyMatrices(instance.moved, instance.base);
         object.updateMatrixWorld(true);
       });
     }
   }
+
+  // An accessory that is not on the vehicle cannot be moved and holds nothing up.
+  const fitted = (m) => m.members.some((id) => byId.get(id)?.fitted);
+  const needs = (m) => (m.requires || []).filter((id) => fitted(motions.get(id)));
 
   // Which others must open first, or close first, for `m` to reach `goal`.
   function set(id, goal) {
@@ -45,7 +52,7 @@ export function createMotions(list = [], byId, parts, reduced, changed, ride) {
     if (!m) return false;
     m.goal = THREE.MathUtils.clamp(goal, m.signed ? -1 : 0, 1);
     for (const other of m.with || []) motions.get(other).goal = m.goal;
-    if (m.goal) for (const need of m.requires || []) set(need, 1);
+    if (m.goal) for (const need of needs(m)) set(need, 1);
     else for (const o of motions.values()) if (o.requires?.includes(id) && o.goal) set(o.id, 0);
     if (reduced) while (update(last + 50, true));
     changed();
@@ -60,8 +67,8 @@ export function createMotions(list = [], byId, parts, reduced, changed, ride) {
       if (m.value === m.goal) continue;
       busy = true;
       const opening = Math.abs(m.goal) > Math.abs(m.value);
-      if (opening && m.requires?.some((id) => motions.get(id).value < 0.45)) continue;
-      if (!opening && [...motions.values()].some((o) => o.requires?.includes(m.id) && o.value > 0.3)) continue;
+      if (opening && needs(m).some((id) => motions.get(id).value < 0.45)) continue;
+      if (!opening && fitted(m) && [...motions.values()].some((o) => o.requires?.includes(m.id) && o.value > 0.3)) continue;
       const step = dt / m.duration;
       m.value = Math.abs(m.goal - m.value) <= step ? m.goal : m.value + Math.sign(m.goal - m.value) * step;
     }
@@ -72,8 +79,10 @@ export function createMotions(list = [], byId, parts, reduced, changed, ride) {
 
   return {
     set, update, apply,
-    all: (goal) => { for (const m of motions.values()) if (!m.signed && !(goal && m.id.startsWith('window'))) set(m.id, goal); },
-    list: () => [...motions.values()].filter((m) => !m.hidden && m.members.some((id) => byId.has(id))),
+    all: (goal) => { for (const m of motions.values()) if (!m.signed && !(goal && (m.id.startsWith('window') || !fitted(m)))) set(m.id, goal); },
+    // After an accessory is added: whatever it blocks and is already open finds it swung out.
+    refit: () => { for (const m of motions.values()) if (m.goal) for (const id of needs(m)) motions.get(id).value = motions.get(id).goal = 1; },
+    list: () => [...motions.values()].filter((m) => !m.hidden && fitted(m)),
     get: (id) => motions.get(id),
     forPart: (id) => memberOf.get(id),
   };
