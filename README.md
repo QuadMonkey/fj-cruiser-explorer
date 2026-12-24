@@ -9,7 +9,7 @@ It is the companion to the [1GR-FE Explorer](https://quadmonkey.github.io/1gr-fe
 ## What it does
 
 - **Opens up:** front and rear doors, windows, bonnet, rear door and rear glass. The steering turns the front wheels.
-- **Over 210 named parts.** Click any of them to read what it does, how it works, where it sits and what it connects to.
+- **More than 200 named parts.** Click any of them to read what it does, how it works, where it sits and what it connects to.
 - **Sit inside:** driver, passenger and rear seat views.
 - **Customise:** paint, wheels, tyres, suspension height, window tint and accessories, with height and clearance figures. Pick anything: whatever it needs is added for you, with an undo. Save your builds, or export them as a file.
 - **Compare** two builds side by side.
