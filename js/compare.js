@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createMaterial } from './scene.js';
 import { summary } from './custom.js';
+import { sheets } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -87,7 +88,7 @@ export function createCompare({ scene, parts, config, has, show, entries }) {
   // Panes in CSS pixels from the canvas top left, above the table.
   function panes(width, height) {
     const free = height - $('compare-panel').offsetHeight;
-    const stacked = width <= 760;
+    const stacked = sheets.matches;
     const w = stacked ? width : Math.floor(width / 2), h = stacked ? Math.floor(free / 2) : free;
     return [{ x: 0, y: 0, w, h }, { x: stacked ? 0 : w, y: stacked ? h : 0, w, h }];
   }

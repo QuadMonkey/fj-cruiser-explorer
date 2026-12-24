@@ -1,6 +1,9 @@
 // Component directory and information panel. All data goes in through textContent.
 const $ = (id) => document.getElementById(id);
 
+// Phones and upright tablets: panels are sheets at the bottom. Same rule as in style.css.
+export const sheets = matchMedia('(max-width: 760px), (max-width: 1050px) and (orientation: portrait)');
+
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
   if (className) node.className = className;

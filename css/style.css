@@ -243,7 +243,7 @@ button { border: 0; }
   .select-control select { min-width: 112px; }
   .bar-button { padding: 0 8px; }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1050px) and (orientation: portrait) {
   .wordmark { top: 20px; left: 18px; }
   .wordmark-title { font-size: 21px; }
   .help-button { top: 18px; right: 16px; }
@@ -263,9 +263,13 @@ button { border: 0; }
   .compare-panel { height: 34%; }
   .compare-pick { max-width: 70vw; min-height: 44px; }
   .compare-panel .action-button { min-height: 44px; }
+}
+/* finger-sized controls */
+@media (max-width: 760px), (pointer: coarse) {
   .control-dock :is(button, select), #action-open, .info-actions button, #open-list label, .custom-panel :is(.option, .action-button, select, input[type="text"], input[type="color"]), .info-panel .icon-button { min-height: 44px; }
   .info-panel .icon-button { min-width: 44px; }
   .custom-panel .option input:is([type="radio"], [type="checkbox"]) { width: 22px; height: 22px; }
+  .directory-toggle, .directory button, .help-button, .chips button { min-height: 44px; }
 }
 @media (max-height: 650px) {
   .directory { top: 84px; max-height: calc(100% - 162px); }

@@ -12,6 +12,7 @@ export function createMotions(list = [], byId, parts, reduced, changed, ride, sh
     for (const slot of m.slots || []) slotOf.set(slot, m);
   }
   let last = 0;
+  const lock = new Map(list.filter((m) => m.signed).map((m) => [m.id, m.amount]));
 
   // Whole chain: a window moves in its door, and with it.
   function matrix(m) {
@@ -84,6 +85,10 @@ export function createMotions(list = [], byId, parts, reduced, changed, ride, sh
     refit: () => { for (const m of motions.values()) if (m.goal) for (const id of needs(m)) motions.get(id).value = motions.get(id).goal = 1; },
     list: () => [...motions.values()].filter((m) => !m.hidden && fitted(m)),
     get: (id) => motions.get(id),
+    // The spare hangs on the rear door or on the swing-out carrier.
+    hang: (slot, id) => { slotOf.set(slot, motions.get(id)); },
+    // Steering stops: the share of the full lock that the tyres leave room for.
+    limit: (share) => { for (const [id, full] of lock) motions.get(id).amount = full * share; },
     forPart: (id) => memberOf.get(id),
   };
 }

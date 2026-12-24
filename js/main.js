@@ -9,7 +9,7 @@ import { createMotions } from './motions.js';
 import { createRide, tyreDiameter } from './ride.js';
 import { createCustomise } from './custom.js';
 import { createCompare } from './compare.js';
-import { createDirectory, createInfoPanel } from './ui.js';
+import { createDirectory, createInfoPanel, sheets } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -151,7 +151,7 @@ async function run(stage, data, first) {
   const paint = { paint: '#C9B78F', paint_roof: '#C9B78F' };
   let metallic = false, tint = null;
   const ride = createRide(config.ride);
-  let fittedAccessories = new Set(), replaced = new Set(), hideSpare = false;
+  let fittedAccessories = new Set(), replaced = new Set(), carrier = false, covered = true;
   const tintParts = new RegExp(config.tintParts || '(?!)');
   let fitted = { wheel: 'wheel_20_alloy', tyre: 'tyre_245_60r20' };
 
@@ -203,7 +203,9 @@ async function run(stage, data, first) {
     for (const part of parts) {
       const id = part.data.id;
       if (/^(wheel|tyre)_/.test(id)) {
-        if (part.node.children[4]) part.node.children[4].visible = !hideSpare;
+        // always shown
+      } else if (id === 'spare_cover') {
+        part.fitted = !replaced.has(id) && covered;
       } else {
         part.fitted = !replaced.has(id) && (fittedAccessories.has(id) || (!optional.has(id) && part.file !== 'accessories'));
       }
@@ -227,6 +229,13 @@ async function run(stage, data, first) {
   }
 
   // Swap the rim and tyre on all four hubs and the spare.
+  // The spare clears the bumper below it and whatever holds it, at any tyre size (metres / 10, viewer axes).
+  function spareAt(tyreId) {
+    const [width] = byId.get(tyreId).data.id.match(/\d+/), radius = tyreDiameter(config.tyres.find((t) => t.id === tyreId).size) / 2;
+    covered = radius < 405; // the cover is made for the factory sizes
+    return carrier ? [0.49, Math.max(1170, radius + 765) / 100, -(2222 + width / 2) / 100, SPARE[3]]
+      : [SPARE[0], SPARE[1] + Math.max(0, radius - 402) / 100, SPARE[2] - Math.max(0, (width - 265) / 2) / 100, SPARE[3]];
+  }
   function setWheels(wheelId, tyreId) {
     if (!byId.get(wheelId)?.data.id.startsWith('wheel_') || !byId.get(tyreId)?.data.id.startsWith('tyre_')) return false;
     fitted = { wheel: wheelId, tyre: tyreId };
@@ -236,7 +245,7 @@ async function run(stage, data, first) {
       part.meshes.length = part.instances.length = 0;
       part.fitted = part.data.id === wheelId || part.data.id === tyreId;
       if (!part.fitted) continue;
-      for (const [x, y, z, turn] of [...HUBS, SPARE]) {
+      for (const [x, y, z, turn] of [...HUBS, spareAt(tyreId)]) {
         const copy = part.template.clone(); // shares geometry
         copy.userData = {};
         copy.traverse((mesh) => { if (mesh.isMesh) mesh.userData = { source: mesh.userData.source || mesh.material }; });
@@ -294,7 +303,7 @@ async function run(stage, data, first) {
   // Screen space each side of the free viewing area is covered by interface.
   function insets() {
     // On phones the panels are bottom sheets, and the vehicle stays above them.
-    if (width <= 760) {
+    if (sheets.matches) {
       const sheet = customOpen() ? $('custom-panel') : $('info-panel').classList.contains('is-open') ? $('info-panel') : document.querySelector('.control-dock');
       return { left: 0, right: 0, top: 70, bottom: height - sheet.offsetTop };
     }
@@ -371,7 +380,7 @@ async function run(stage, data, first) {
     const dir = $('directory'), info = customOpen() ? $('custom-panel') : $('info-panel');
     return {
       left: dir.classList.contains('is-collapsed') ? 16 : dir.offsetLeft + dir.offsetWidth + 12,
-      right: info.classList.contains('is-open') && width > 760 ? info.offsetLeft - 12 : width - 16,
+      right: info.classList.contains('is-open') && !sheets.matches ? info.offsetLeft - 12 : width - 16,
       top: 80, bottom: height - 90,
     };
   }
@@ -390,6 +399,10 @@ async function run(stage, data, first) {
         const { direction, up } = controls.heading;
         controls.cancelAnimation();
         frameModel(direction, up, 0);
+      }
+      if (apart.value === apart.goal && selected && revealed) { // other parts are in the way now
+        autoGhost = fromPose(camera.position, controls.target, camera.up, () => occluders(selected));
+        refresh();
       }
       busy = labelsDirty = true;
     }
@@ -717,10 +730,12 @@ async function run(stage, data, first) {
     const chosen = config.accessories.filter((a) => state.accessories.includes(a.id));
     fittedAccessories = new Set(chosen.flatMap((a) => a.parts));
     replaced = new Set(chosen.flatMap((a) => a.replaces || []));
-    hideSpare = chosen.some((a) => a.hideSpare);
+    const moved = carrier !== chosen.some((a) => a.carriesSpare);
+    if (moved) { carrier = !carrier; motions.hang(4, carrier ? 'rear_carrier' : 'rear_door'); }
+    motions.limit((config.tyres.find((t) => t.id === state.tyre).lock ?? 30) / 30);
     const wheels = `${state.wheel} ${state.tyre}`;
     const listed = parts.map((p) => p.fitted).join();
-    if (wheels !== `${fitted.wheel} ${fitted.tyre}` && byId.has(state.wheel) && byId.has(state.tyre)) setWheels(state.wheel, state.tyre);
+    if ((moved || wheels !== `${fitted.wheel} ${fitted.tyre}`) && byId.has(state.wheel) && byId.has(state.tyre)) setWheels(state.wheel, state.tyre);
     fitParts();
     motions.refit();
     motions.apply();
@@ -809,7 +824,7 @@ async function run(stage, data, first) {
 
   const actions = {
     choose(id) {
-      if (innerWidth <= 760) setDirectory(false);
+      if (sheets.matches) setDirectory(false);
       select(id, { focus: true, reveal: true });
     },
     hover(id) { setHover(id ? byId.get(id) : null, null); },
