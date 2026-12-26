@@ -168,6 +168,7 @@ async function run(stage, data, first) {
       let material = part.byName.get(source.name);
       if (!material) {
         material = createMaterial(source.name, source);
+        if (part.data.id === 'grille' && source.name === 'badge_silver') Object.assign(material, { metalness: 0.6, roughness: 0.38 });
         if (part.data.id.startsWith('exhaust_') && source.name === 'stainless') material.userData.baseColor.set(0xb8babd);
         if (paint[source.name]) material.userData.baseColor.set(paint[source.name]);
         part.byName.set(source.name, material);
