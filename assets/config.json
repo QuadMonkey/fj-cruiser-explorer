@@ -65,7 +65,7 @@
     {"id":"outback_bar","name":"T13-style tubular replacement bar","parts":["outback_bar"],"excludes":["bull_bar"],"replaces":["bumper_front","bumper_corner_front_l","bumper_corner_front_r","fog_lamp_l","fog_lamp_r","skid_front"]},
     {"id":"spot_lamps","name":"Spot lamps on the front bar","parts":["spot_lamps"],"requires":["bull_bar","outback_bar"],"excludes":["amber_pair"]},
     {"id":"amber_pair","name":"Amber round driving lamps","parts":["amber_pair"],"requires":["bull_bar","outback_bar"],"excludes":["spot_lamps"]},
-    {"id":"roof_rounds","name":"Six round lamps on the roof rack","parts":["roof_rounds"],"requires":["rack_full","rack_half","basket"]},
+    {"id":"roof_rounds","name":"Six round lamps on the roof rack","parts":["roof_rounds"],"requires":["rack_full","rack_half"]},
     {"id":"rear_bar","name":"Rear bar (replaces rear bumper)","parts":["rear_bar"],"replaces":["bumper_rear"]},
     {"id":"rear_carrier","name":"Swing-out spare carrier","parts":["rear_carrier"],"requires":["rear_bar"],"replaces":["spare_carrier","spare_cover"],"carriesSpare":true,"note":"The carrier swings out before the rear door opens."},
     {"id":"snorkel","name":"Snorkel (right side)","parts":["snorkel"],"excludes":["pod_right"],"note":"Check clearance to the aerial."},
