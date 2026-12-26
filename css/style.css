@@ -125,6 +125,28 @@ button { border: 0; }
   pointer-events: none;
 }
 .info-panel.is-open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+.light-panel { position: absolute; z-index: 8; top: 82px; right: 24px; bottom: 94px; width: min(340px, calc(100vw - 48px)); display: flex; flex-direction: column; border-radius: 3px; transform: translateX(calc(100% + 32px)); opacity: 0; pointer-events: none; transition: transform 240ms ease, opacity 180ms ease; }
+.light-panel.is-open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+.light-panel .panel-heading { flex: 0 0 auto; }
+.light-panel h2 { margin: 2px 0 0; font-size: 20px; font-weight: 500; }
+.light-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; padding: 0 20px 20px; }
+.light-intro { margin: 0 0 3px; color: var(--muted); font-size: 12px; }
+.light-group { min-width: 0; padding: 15px 0 0; margin: 0; border: 0; border-top: 1px solid var(--line); }
+.light-group legend { padding: 0 0 5px; color: var(--faint); font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.light-switch { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 5px 9px; border-radius: 3px; cursor: pointer; }
+.light-switch:hover { background: rgba(255,255,255,.035); }
+.light-switch input { appearance: none; position: relative; flex: 0 0 36px; width: 36px; height: 22px; margin: 0; border: 1px solid var(--line-strong); border-radius: 20px; background: #252a2c; transition: background 140ms ease, border-color 140ms ease; }
+.light-switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #9ca6a8; transition: transform 140ms ease; }
+.light-switch input:checked { border-color: var(--accent); background: var(--accent-dark); }
+.light-switch input:checked::after { transform: translateX(14px); background: var(--accent); }
+.light-switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.switch-copy { display: block; min-width: 0; }
+.switch-copy strong { display: block; font-size: 12px; font-weight: 500; }
+.switch-copy small { display: block; color: var(--muted); font-size: 10px; line-height: 1.35; }
+.studio-options { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.studio-option { min-height: 38px; color: var(--muted); background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 2px; font-size: 11px; }
+.studio-option[aria-pressed="true"] { color: var(--accent); background: rgba(117,201,194,.09); border-color: rgba(117,201,194,.45); }
+.light-reset { width: 100%; margin-top: 14px; }
 .info-heading { padding-bottom: 0; }
 .info-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; padding: 0 22px 24px; }
 .info-scroll > h2 { margin: 5px 0 12px; font-size: 23px; font-weight: 500; line-height: 1.22; letter-spacing: -0.015em; }
@@ -255,19 +277,21 @@ button { border: 0; }
   .select-control select { min-width: 120px; }
   .component-label { max-width: 140px; }
   /* bottom sheets: the vehicle stays in the space above */
-  .info-panel { top: auto; left: 10px; right: 10px; width: auto; height: 40%; bottom: var(--dock, 110px); transform: translateY(24px); }
-  .info-panel.is-open { transform: none; }
+  .info-panel, .light-panel { top: auto; left: 10px; right: 10px; width: auto; height: 40%; bottom: var(--dock, 110px); transform: translateY(24px); }
+  .info-panel.is-open, .light-panel.is-open { transform: none; }
   .info-panel .panel-heading { padding: 4px 8px 4px 18px; }
   .explode-control { min-height: 44px; }
   .explode-control input { min-height: 44px; }
   .compare-panel { height: 34%; }
   .compare-pick { max-width: 70vw; min-height: 44px; }
+  .light-switch { min-height: 44px; }
+  .studio-option { min-height: 44px; }
   .compare-panel .action-button { min-height: 44px; }
 }
 /* finger-sized controls */
 @media (max-width: 760px), (pointer: coarse) {
-  .control-dock :is(button, select), #action-open, .info-actions button, #open-list label, .custom-panel :is(.option, .action-button, select, input[type="text"], input[type="color"]), .info-panel .icon-button { min-height: 44px; }
-  .info-panel .icon-button { min-width: 44px; }
+  .control-dock :is(button, select), #action-open, .info-actions button, #open-list label, .custom-panel :is(.option, .action-button, select, input[type="text"], input[type="color"]), .info-panel .icon-button, .light-panel .icon-button, .light-reset { min-height: 44px; }
+  .info-panel .icon-button, .light-panel .icon-button { min-width: 44px; }
   .custom-panel .option input:is([type="radio"], [type="checkbox"]) { width: 22px; height: 22px; }
   .directory-toggle, .directory button, .help-button, .chips button { min-height: 44px; }
 }

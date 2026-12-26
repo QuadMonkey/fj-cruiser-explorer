@@ -8,6 +8,8 @@ import { createLabels } from './labels.js';
 import { createMotions } from './motions.js';
 import { createRide, tyreDiameter } from './ride.js';
 import { createCustomise } from './custom.js';
+import { createLights } from './lights.js';
+import { createLightControls } from './light-controls.js';
 import { createCompare } from './compare.js';
 import { createDirectory, createInfoPanel, sheets } from './ui.js';
 
@@ -171,6 +173,7 @@ async function run(stage, data, first) {
         dress(part, material);
       }
       mesh.material = mesh.userData.material = material;
+      mesh.castShadow = mesh.receiveShadow = !material.transparent;
       meshes.push(mesh);
     });
     const points = hull(meshes);
@@ -182,12 +185,10 @@ async function run(stage, data, first) {
   function dress(part, material) {
     const { userData, name } = material;
     if (paint[name]) userData.baseColor.set(paint[name]);
-    if (name === 'paint' || (name === 'paint_roof' && paint.paint_roof === paint.paint)) {
-      material.metalness = metallic ? 0.6 : 0.05;
-      material.roughness = metallic ? 0.36 : 0.42;
-    } else if (name === 'paint_roof') {
-      material.metalness = 0.05;
-      material.roughness = 0.42;
+    if (name === 'paint' || name === 'paint_roof') {
+      const flake = metallic && (name === 'paint' || paint.paint_roof === paint.paint);
+      material.metalness = flake ? 0.52 : 0;
+      material.roughness = flake ? 0.31 : 0.49;
     }
     if (tintParts.test(part.data.id) && (name === 'glass' || name === 'glass_dark')) {
       userData.factory ??= userData.base.opacity;
@@ -276,7 +277,7 @@ async function run(stage, data, first) {
     }
     return [x * t, y * t, z * t];
   }
-  const motions = createMotions(data.config?.motions, byId, parts, reduced, () => { drawMotions(); labelsDirty = true; syncOpen(); requestRender(); }, ride, shift);
+  const motions = createMotions(data.config?.motions, byId, parts, reduced, () => { renderer.shadowMap.needsUpdate = true; drawMotions(); labelsDirty = true; syncOpen(); requestRender(); }, ride, shift);
   const picker = createPicker(renderer, scene, camera, parts);
   const hidden = new Set();
   const ghost = new Set();
@@ -304,16 +305,17 @@ async function run(stage, data, first) {
   function insets() {
     // On phones the panels are bottom sheets, and the vehicle stays above them.
     if (sheets.matches) {
-      const sheet = customOpen() ? $('custom-panel') : $('info-panel').classList.contains('is-open') ? $('info-panel') : document.querySelector('.control-dock');
+      const sheet = lightsOpen() ? $('light-panel') : customOpen() ? $('custom-panel') : $('info-panel').classList.contains('is-open') ? $('info-panel') : document.querySelector('.control-dock');
       return { left: 0, right: 0, top: 70, bottom: height - sheet.offsetTop };
     }
     const dir = $('directory'), panel = $('info-panel');
     return {
       left: dir.classList.contains('is-collapsed') ? 0 : dir.offsetWidth + 24,
-      right: Math.max(panel.classList.contains('is-open') ? panel.offsetWidth + 24 : 0, customOpen() ? $('custom-panel').offsetWidth + 24 : 0),
+      right: Math.max(lightsOpen() ? $('light-panel').offsetWidth + 24 : 0, panel.classList.contains('is-open') ? panel.offsetWidth + 24 : 0, customOpen() ? $('custom-panel').offsetWidth + 24 : 0),
       top: 24, bottom: 84,
     };
   }
+  const lightsOpen = () => $('light-panel').classList.contains('is-open');
   const customOpen = () => $('custom-panel').classList.contains('is-open');
   function freeTan(fill = 0.8) {
     if (compare?.active) {
@@ -377,7 +379,7 @@ async function run(stage, data, first) {
   }
   const controls = new TrackballOrbitControls(camera, canvas, requestRender, reduced);
   function labelArea() {
-    const dir = $('directory'), info = customOpen() ? $('custom-panel') : $('info-panel');
+    const dir = $('directory'), info = lightsOpen() ? $('light-panel') : customOpen() ? $('custom-panel') : $('info-panel');
     return {
       left: dir.classList.contains('is-collapsed') ? 16 : dir.offsetLeft + dir.offsetWidth + 12,
       right: info.classList.contains('is-open') && !sheets.matches ? info.offsetLeft - 12 : width - 16,
@@ -391,10 +393,11 @@ async function run(stage, data, first) {
     const interval = now - last;
     last = now;
     let busy = !inside && (controls.update(now) || controls.moving);
-    if (motions.update(now)) busy = labelsDirty = true;
+    if (motions.update(now)) renderer.shadowMap.needsUpdate = busy = labelsDirty = true;
     if (apart.value !== apart.goal) {
       apart.value = reduced ? apart.goal : apart.value + THREE.MathUtils.clamp(apart.goal - apart.value, -dt * 1.2, dt * 1.2);
       motions.apply();
+      renderer.shadowMap.needsUpdate = true;
       if (apart.follow) {
         const { direction, up } = controls.heading;
         controls.cancelAnimation();
@@ -492,6 +495,7 @@ async function run(stage, data, first) {
       const id = part.data.id;
       part.shown = part.fitted && !hidden.has(id) && (!isolated || isolated === part);
       part.ghosted = ghost.has(id) || autoGhost.has(id);
+      if (part.node.visible !== part.shown) renderer.shadowMap.needsUpdate = true;
       part.node.visible = part.shown;
       const isSelected = part === selected;
       const isHovered = part === hovered;
@@ -502,11 +506,13 @@ async function run(stage, data, first) {
         material.userData.rim.value = isSelected ? 0.22 : isHovered ? 0.3 : 0;
         const look = part.ghosted ? GHOST : material.userData.base;
         if (material.opacity !== look.opacity || material.transparent !== look.transparent) {
+          renderer.shadowMap.needsUpdate = true;
           Object.assign(material, look);
           material.needsUpdate = true;
         }
       }
       for (const mesh of part.meshes) {
+        mesh.castShadow = !part.ghosted && !mesh.material.transparent;
         isSelected ? mesh.layers.enable(1) : mesh.layers.disable(1);
       }
     }
@@ -597,6 +603,7 @@ async function run(stage, data, first) {
       ghost.delete(id);
       if (isolated && isolated !== part) isolated = null;
     }
+    if (part && lightsOpen()) setLights(false);
     if (part && customOpen()) setCustom(false);
     info.show(part);
     syncOpen();
@@ -622,12 +629,18 @@ async function run(stage, data, first) {
   function syncOpen() { info?.openable(openMotion()); }
 
   // ---- inside view: the camera stays at a seat and only turns; the wheel changes the field of view
-  let inside = null;
+  let inside = null, dimStudio = false;
+  function setExposure() {
+    scene.background = stage.backgrounds[Number(dimStudio)];
+    scene.environmentIntensity = (inside ? 1.75 : 1) * (dimStudio ? 0.225 : 0.68);
+    stage.key.intensity = dimStudio ? 0.06 : 0.64;
+  }
+  setExposure();
   const OUTSIDE_FOV = camera.fov;
   function enterInside(seat) {
     if (!inside) controls.moveTo(camera.position.clone(), controls.target.clone(), camera.up.clone(), 0); // stop any glide
     inside = { seat, yaw: Math.PI, pitch: -0.08 };
-    scene.environmentIntensity = 1.9; // eyes adjust to the cabin
+    setExposure(); // eyes adjust to the cabin
     $('app').classList.add('is-inside');
     controls.enabled = false;
     camera.fov = width < height ? 85 : 62;
@@ -640,7 +653,7 @@ async function run(stage, data, first) {
   function leaveInside() {
     if (!inside) return;
     inside = null;
-    scene.environmentIntensity = 1;
+    setExposure();
     $('app').classList.remove('is-inside');
     controls.enabled = true;
     camera.fov = OUTSIDE_FOV;
@@ -708,6 +721,7 @@ async function run(stage, data, first) {
   }
 
   function setDirectory(open) {
+    if (open && sheets.matches && lightsOpen()) setLights(false);
     $('directory').classList.toggle('is-collapsed', !open);
     $('directory').inert = !open;
     $('directory-toggle').classList.toggle('is-visible', !open);
@@ -737,6 +751,7 @@ async function run(stage, data, first) {
     const listed = parts.map((p) => p.fitted).join();
     if ((moved || wheels !== `${fitted.wheel} ${fitted.tyre}`) && byId.has(state.wheel) && byId.has(state.tyre)) setWheels(state.wheel, state.tyre);
     fitParts();
+    renderer.shadowMap.needsUpdate = true;
     motions.refit();
     motions.apply();
     drawMotions();
@@ -745,7 +760,23 @@ async function run(stage, data, first) {
     if (listed !== parts.map((p) => p.fitted).join()) directory = createDirectory(categories, parts, actions);
     refresh();
   }
+  function setLights(open) {
+    if (open) {
+      setCustom(false);
+      select(null);
+      if (sheets.matches) setDirectory(false);
+    }
+    const panel = $('light-panel');
+    panel.classList.toggle('is-open', open);
+    panel.setAttribute('aria-hidden', String(!open));
+    panel.inert = !open;
+    $('lights-toggle').setAttribute('aria-expanded', String(open));
+    if (open) $('light-close').focus({ preventScroll: true });
+    labelsDirty = true;
+    requestRender();
+  }
   function setCustom(open) {
+    if (open) setLights(false);
     const panel = $('custom-panel');
     if (open && selected) select(null);
     if (open) info.show(null);
@@ -767,7 +798,7 @@ async function run(stage, data, first) {
   }
   function setCompare(open, a, b) {
     if (open) {
-      select(null); setCustom(false); setLabels(false); setDirectory(false); leaveInside(); showAll();
+      setLights(false); select(null); setCustom(false); setLabels(false); setDirectory(false); leaveInside(); showAll();
       setExplode(0, false);
       apart.value = 0;
       motions.apply();
@@ -840,6 +871,7 @@ async function run(stage, data, first) {
 
   // ---- interface events
   $('wordmark').addEventListener('click', () => {
+    setLights(false);
     setCustom(false);
     select(null);
     info.showVehicle(data.vehicle || {});
@@ -863,6 +895,8 @@ async function run(stage, data, first) {
     refresh();
   });
   $('show-all').addEventListener('click', showAll);
+  $('lights-toggle').onclick = () => setLights(!lightsOpen());
+  $('light-close').onclick = () => { setLights(false); $('lights-toggle').focus(); };
   $('custom-toggle').addEventListener('click', () => {
     setCustom(!customOpen());
     if (customOpen()) $('custom-close').focus({ preventScroll: true });
@@ -943,6 +977,7 @@ async function run(stage, data, first) {
     if (e.ctrlKey || e.metaKey || e.altKey || $('help-dialog').open) return;
     if (e.key === 'Escape') {
       if (compare?.active) return setCompare(false);
+      if (lightsOpen()) return $('light-close').click();
       if (customOpen()) { setCustom(false); return $('custom-toggle').focus(); }
       return void select(null);
     }
@@ -1015,6 +1050,7 @@ async function run(stage, data, first) {
 
   // A model has arrived: list it, and reframe if the user has not moved the camera.
   function arrived() {
+    renderer.shadowMap.needsUpdate = true;
     fitParts();
     motions.apply();
     drawMotions();
@@ -1124,6 +1160,21 @@ async function run(stage, data, first) {
   }
   // After every model, so only accessories that exist are offered.
   if (config.presets) startCustomise();
+  const lamps = createLights(parts, refresh);
+  let timer;
+  createLightControls((state) => {
+    dimStudio = state.dim;
+    stage.bloom.value = Object.entries(state).some(([k,v]) => k !== 'dim' && v) ? (dimStudio ? 0.068 : 0.018) : 0;
+    setExposure();
+    clearInterval(timer);
+    let on = true;
+    lamps.apply(state, on);
+    // Static signals for reduced motion. No idle render loop between flashes.
+    if (!reduced && (state.left || state.right || state.hazards)) {
+      timer = setInterval(() => lamps.apply(state, on = !on), 400);
+    }
+  });
+  $('lights-toggle').hidden = false;
   if (!parts.length) $('status').textContent = 'No model files were found.';
   await painted();
   warmUp();
