@@ -2023,6 +2023,42 @@
    "accuracy": "A generic visual design; the ring is not shown as a working tyre clamp."
   },
   {
+   "id": "wheel_trd_graphite",
+   "name": "17-inch graphite six-spoke wheel",
+   "category": "wheels",
+   "explode": [12, 0, 0],
+   "confidence": "approximate",
+   "purpose": "A graphite-coloured off-road wheel option.",
+   "how": "A visual approximation of a six-spoke aftermarket style; no maker marks are shown.",
+   "location": "On the four hubs; the spare has its own copy on the rear door.",
+   "interacts": ["tyre_265_70r17", "front_knuckle_l", "front_knuckle_r", "rear_axle"],
+   "accuracy": "The 17-inch size is fixed; the design is illustrative."
+  },
+  {
+   "id": "wheel_method_bronze",
+   "name": "17-inch bronze wheel with black lip",
+   "category": "wheels",
+   "explode": [12, 0, 0],
+   "confidence": "approximate",
+   "purpose": "A bronze off-road wheel option with a dark outer lip.",
+   "how": "A visual approximation of a bronze multi-window aftermarket style; no maker marks are shown.",
+   "location": "On the four hubs; the spare has its own copy on the rear door.",
+   "interacts": ["tyre_265_70r17", "front_knuckle_l", "front_knuckle_r", "rear_axle"],
+   "accuracy": "The 17-inch size is fixed; the design is illustrative."
+  },
+  {
+   "id": "wheel_nomad_machined",
+   "name": "17-inch machined silver wheel",
+   "category": "wheels",
+   "explode": [12, 0, 0],
+   "confidence": "approximate",
+   "purpose": "A machined silver off-road wheel option.",
+   "how": "A visual approximation of a machined multi-spoke aftermarket style; no maker marks are shown.",
+   "location": "On the four hubs; the spare has its own copy on the rear door.",
+   "interacts": ["tyre_265_70r17", "front_knuckle_l", "front_knuckle_r", "rear_axle"],
+   "accuracy": "The 17-inch size is fixed; the design is illustrative."
+  },
+  {
    "id": "tyre_245_60r20",
    "name": "245/60R20 tyre",
    "category": "wheels",
@@ -2445,6 +2481,18 @@
    ]
   },
   {
+   "id": "outback_bar",
+   "name": "T13-style tubular replacement bar",
+   "category": "accessories",
+   "explode": [0, 0, 32],
+   "confidence": "approximate",
+   "purpose": "A tubular front bar with wrap wings and chassis-mounted supports.",
+   "how": "An illustrative, badge-free replacement bar with a centre hoop and cross-guards.",
+   "location": "Across the front, in place of the factory bumper.",
+   "interacts": ["frame", "amber_pair", "spot_lamps", "bumper_front"],
+   "accuracy": "A visual approximation; dimensions and road compliance are not verified."
+  },
+  {
    "id": "spot_lamps",
    "name": "Bull bar spot lamps",
    "category": "accessories",
@@ -2463,6 +2511,30 @@
     "fuse_box"
    ],
    "accuracy": "A generic design with estimated size, and road use may be restricted."
+  },
+  {
+   "id": "amber_pair",
+   "name": "Amber round driving lamps",
+   "category": "accessories",
+   "explode": [0, 9, 34],
+   "confidence": "approximate",
+   "purpose": "Add a pair of large round driving lamps to the front bar.",
+   "how": "An illustrative amber-lamp style using round reflectors, bulbs and clear lenses.",
+   "location": "On top of the front bar.",
+   "interacts": ["outback_bar", "bull_bar", "battery", "fuse_box"],
+   "accuracy": "A visual approximation with no maker marks; road use may be restricted."
+  },
+  {
+   "id": "roof_rounds",
+   "name": "Six round lamps on the roof rack",
+   "category": "accessories",
+   "explode": [0, 0, 24],
+   "confidence": "approximate",
+   "purpose": "Add six round driving lamps above a roof rack.",
+   "how": "An illustrative array of round reflectors, bulbs and clear lenses, with no maker marks.",
+   "location": "Along the roof rack, behind the front crossbar.",
+   "interacts": ["roof", "roof_rack_full", "roof_rack_half", "battery", "fuse_box"],
+   "accuracy": "A visual approximation with estimated dimensions; road use may be restricted."
   },
   {
    "id": "rear_bar",

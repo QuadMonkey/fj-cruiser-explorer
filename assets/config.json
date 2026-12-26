@@ -24,7 +24,10 @@
     {"id":"wheel_17_alloy","name":"17-inch alloy (factory option)","rim":17},
     {"id":"wheel_photo","name":"17-inch bronze, as on the photo car","rim":17},
     {"id":"wheel_mesh8","name":"17-inch black mesh (generic design)","rim":17},
-    {"id":"wheel_beadlock","name":"17-inch black ring style (generic design)","rim":17}
+    {"id":"wheel_beadlock","name":"17-inch black ring style (generic design)","rim":17},
+    {"id":"wheel_trd_graphite","name":"17-inch graphite six-spoke (TRD-inspired)","rim":17},
+    {"id":"wheel_method_bronze","name":"17-inch bronze and black (Method-inspired)","rim":17},
+    {"id":"wheel_nomad_machined","name":"17-inch machined silver (Nomad-inspired)","rim":17}
   ],
   "tyres": [
     {"id":"tyre_245_60r20","size":"245/60R20","note":"Factory size."},
@@ -58,8 +61,11 @@
     {"id":"rack_full","name":"Full-length roof rack","parts":["roof_rack_full"],"excludes":["rack_half","basket"],"height":130},
     {"id":"rack_half","name":"Half-length roof rack","parts":["roof_rack_half"],"excludes":["rack_full","basket"],"height":130},
     {"id":"basket","name":"Roof basket","parts":["roof_basket"],"excludes":["rack_full","rack_half"],"height":150},
-    {"id":"bull_bar","name":"Bull bar (replaces front bumper)","parts":["bull_bar"],"replaces":["bumper_front","bumper_corner_front_l","bumper_corner_front_r","fog_lamp_l","fog_lamp_r","skid_front"]},
-    {"id":"spot_lamps","name":"Spot lamps on the bull bar","parts":["spot_lamps"],"requires":["bull_bar"]},
+    {"id":"bull_bar","name":"Bull bar (replaces front bumper)","parts":["bull_bar"],"excludes":["outback_bar"],"replaces":["bumper_front","bumper_corner_front_l","bumper_corner_front_r","fog_lamp_l","fog_lamp_r","skid_front"]},
+    {"id":"outback_bar","name":"T13-style tubular replacement bar","parts":["outback_bar"],"excludes":["bull_bar"],"replaces":["bumper_front","bumper_corner_front_l","bumper_corner_front_r","fog_lamp_l","fog_lamp_r","skid_front"]},
+    {"id":"spot_lamps","name":"Spot lamps on the front bar","parts":["spot_lamps"],"requires":["bull_bar","outback_bar"],"excludes":["amber_pair"]},
+    {"id":"amber_pair","name":"Amber round driving lamps","parts":["amber_pair"],"requires":["bull_bar","outback_bar"],"excludes":["spot_lamps"]},
+    {"id":"roof_rounds","name":"Six round lamps on the roof rack","parts":["roof_rounds"],"requires":["rack_full","rack_half","basket"]},
     {"id":"rear_bar","name":"Rear bar (replaces rear bumper)","parts":["rear_bar"],"replaces":["bumper_rear"]},
     {"id":"rear_carrier","name":"Swing-out spare carrier","parts":["rear_carrier"],"requires":["rear_bar"],"replaces":["spare_carrier","spare_cover"],"carriesSpare":true,"note":"The carrier swings out before the rear door opens."},
     {"id":"snorkel","name":"Snorkel (right side)","parts":["snorkel"],"excludes":["pod_right"],"note":"Check clearance to the aerial."},
