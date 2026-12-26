@@ -13,13 +13,13 @@ const lens = { transparent: true, opacity: 0.86, depthWrite: false, forceSingleP
 
 // name: [colour, metalness, roughness, grain strength, extra MeshPhysicalMaterial params]
 const MATERIALS = {
-  paint: [0xc9b78f, 0, 0.49, 0, coat(0.105)],
-  paint_roof: [0xc9b78f, 0, 0.49, 0, coat(0.105)],
+  paint: [0xc9b78f, 0, 0.42, 0, coat(0.07)],
+  paint_roof: [0xc9b78f, 0, 0.42, 0, coat(0.07)],
   trim_black: [0x4a4b4c, 0, 0.55, 1],
   satin_black: [0x2c2d2e, 0, 0.4, 0],
   gloss_black: [0x08090a, 0, 0.14, 0, coat(0.06)],
   chrome: [0xe8eaec, 1, 0.06, 0],
-  glass: [0x020607, 0, 0.045, 0, { ...clear(0.2), ior: 1.55 }],
+  glass: [0x020607, 0, 0.025, 0, { ...clear(0.14), ior: 1.55 }],
   glass_dark: [0x010304, 0, 0.045, 0, { ...clear(0.87), ior: 1.55 }],
   lens_clear: [0x000000, 0, 0.04, 0, clear(0.1)],
   lens_orange: [0xe8740c, 0, 0.12, 0, lens],

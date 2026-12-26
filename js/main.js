@@ -191,7 +191,7 @@ async function run(stage, data, first) {
     if (name === 'paint' || name === 'paint_roof') {
       const flake = metallic && (name === 'paint' || paint.paint_roof === paint.paint);
       material.metalness = flake ? 0.52 : 0;
-      material.roughness = flake ? 0.31 : 0.49;
+      material.roughness = flake ? 0.31 : 0.42;
     }
     if (tintParts.test(part.data.id) && (name === 'glass' || name === 'glass_dark')) {
       userData.factory ??= userData.base.opacity;
