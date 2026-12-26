@@ -168,6 +168,7 @@ async function run(stage, data, first) {
       let material = part.byName.get(source.name);
       if (!material) {
         material = createMaterial(source.name, source);
+        if (part.data.id.startsWith('exhaust_') && source.name === 'stainless') material.userData.baseColor.set(0xb8babd);
         if (paint[source.name]) material.userData.baseColor.set(paint[source.name]);
         part.byName.set(source.name, material);
         dress(part, material);
