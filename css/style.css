@@ -143,7 +143,7 @@ button { border: 0; }
 .switch-copy { display: block; min-width: 0; }
 .switch-copy strong { display: block; font-size: 12px; font-weight: 500; }
 .switch-copy small { display: block; color: var(--muted); font-size: 10px; line-height: 1.35; }
-.studio-options { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.studio-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
 .studio-option { min-height: 38px; color: var(--muted); background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 2px; font-size: 11px; }
 .studio-option[aria-pressed="true"] { color: var(--accent); background: rgba(117,201,194,.09); border-color: rgba(117,201,194,.45); }
 .light-reset { width: 100%; margin-top: 14px; }

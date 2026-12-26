@@ -154,6 +154,7 @@ async function run(stage, data, first) {
   let metallic = false, tint = null;
   const ride = createRide(config.ride);
   let fittedAccessories = new Set(), replaced = new Set(), carrier = false, covered = true;
+  let syncLightAvailability = () => {};
   const tintParts = new RegExp(config.tintParts || '(?!)');
   let fitted = { wheel: 'wheel_20_alloy', tyre: 'tyre_245_60r20' };
 
@@ -631,11 +632,12 @@ async function run(stage, data, first) {
   function syncOpen() { info?.openable(openMotion()); }
 
   // ---- inside view: the camera stays at a seat and only turns; the wheel changes the field of view
-  let inside = null, dimStudio = false;
+  let inside = null, studioMode = 'day';
   function setExposure() {
-    scene.background = stage.backgrounds[Number(dimStudio)];
-    scene.environmentIntensity = (inside ? 1.75 : 1) * (dimStudio ? 0.225 : 0.68);
-    stage.key.intensity = dimStudio ? 0.06 : 0.64;
+    const night = studioMode === 'night', inspection = studioMode === 'inspection';
+    scene.background = stage.backgrounds[Number(night)];
+    scene.environmentIntensity = (inside ? 1.75 : 1) * (night ? 0.225 : inspection ? 0.82 : 0.68);
+    stage.key.intensity = night ? 0.06 : inspection ? 0.82 : 0.64;
   }
   setExposure();
   const OUTSIDE_FOV = camera.fov;
@@ -753,6 +755,7 @@ async function run(stage, data, first) {
     const listed = parts.map((p) => p.fitted).join();
     if ((moved || wheels !== `${fitted.wheel} ${fitted.tyre}`) && byId.has(state.wheel) && byId.has(state.tyre)) setWheels(state.wheel, state.tyre);
     fitParts();
+    syncLightAvailability();
     renderer.shadowMap.needsUpdate = true;
     motions.refit();
     motions.apply();
@@ -1164,9 +1167,9 @@ async function run(stage, data, first) {
   if (config.presets) startCustomise();
   const lamps = createLights(parts, refresh);
   let timer;
-  createLightControls((state) => {
-    dimStudio = state.dim;
-    stage.bloom.value = Object.entries(state).some(([k,v]) => k !== 'dim' && v) ? (dimStudio ? 0.068 : 0.018) : 0;
+  const lightControls = createLightControls((state) => {
+    studioMode = state.studio;
+    stage.bloom.value = Object.entries(state).some(([k,v]) => k !== 'studio' && v) ? (studioMode === 'night' ? 0.026 : 0.018) : 0;
     setExposure();
     clearInterval(timer);
     let on = true;
@@ -1176,6 +1179,8 @@ async function run(stage, data, first) {
       timer = setInterval(() => lamps.apply(state, on = !on), 400);
     }
   });
+  syncLightAvailability = () => lightControls.setAvailable(parts.filter((part) => part.fitted).map((part) => part.data.id));
+  syncLightAvailability();
   $('lights-toggle').hidden = false;
   if (!parts.length) $('status').textContent = 'No model files were found.';
   await painted();

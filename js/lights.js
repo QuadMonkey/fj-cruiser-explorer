@@ -5,6 +5,7 @@ const COLORS = {
   red: new THREE.Color(0xff1610),
   amber: new THREE.Color(0xff8a18),
 };
+const AUXILIARY = new Set(['spot_lamps', 'light_bar_screen', 'light_bar_rack', 'pod_light_l', 'pod_light_r', 'roof_rounds', 'amber_pair']);
 
 export function createLights(parts, invalidate = () => {}) {
   const reset = [];
@@ -29,7 +30,10 @@ export function createLights(parts, invalidate = () => {}) {
       const left = id.endsWith('_l'), right = id.endsWith('_r');
       const signal = indicators && (state.hazards || (left && state.left) || (right && state.right));
       let color = null, power = 0;
-      if ((id.startsWith('headlamp_') && position) || (id.startsWith('fog_lamp_') && state.fog)) {
+      if (AUXILIARY.has(id) && state[id] && ['bulb', 'reflector', 'lens_clear'].includes(name)) {
+        color = id === 'amber_pair' ? COLORS.amber : COLORS.white;
+        power = name === 'bulb' ? 12 : name === 'reflector' ? 1.7 : 0.18;
+      } else if ((id.startsWith('headlamp_') && position) || (id.startsWith('fog_lamp_') && state.fog)) {
         color = COLORS.white;
         const intensity = id.startsWith('fog') ? 0.65 : headlights ? 1 : 0.09;
         if (name === 'bulb') power = 12 * intensity;
